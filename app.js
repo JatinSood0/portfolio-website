@@ -15,8 +15,11 @@ function openFilm(link) {
   video.controls = true;
   video.playsInline = true;
   video.preload = "metadata";
-  video.poster = link.dataset.poster ?? link.querySelector("img").src;
+  const inlineVideo = link.closest(".project-card, .highlights-preview").querySelector("video");
+  video.muted = inlineVideo.muted;
+  video.poster = inlineVideo.poster;
   video.src = link.dataset.film ? `assets/work/${link.dataset.film}.mp4` : link.href;
+  if (inlineVideo.currentTime > 0) video.currentTime = inlineVideo.currentTime;
   video.setAttribute("aria-label", title.textContent);
   dialogCategory.textContent = link.querySelector(".project-category")?.textContent ?? "Showreel";
   dialogBody.replaceChildren(title, video);

@@ -40,14 +40,15 @@ def region(html, name, markup):
     _, after = rest.split(end, 1)
     return f"{before}{start}\n{markup}\n{end}{after}"
 
-def card(project, eager=False):
+def card(project):
     slug = project["slug"]
-    portrait = project["section"] == "Shorts"
-    dimensions = 'width="540" height="960"' if portrait else 'width="960" height="540"'
-    return f'''<article class="project-card">
-  <a class="project-open" href="watch/{slug}.html" data-film="{slug}" data-description="{esc(project['description'])}" data-drive="https://drive.google.com/file/d/{project['drive_id']}/view" aria-label="Watch {esc(project['title'])}">
-    <span class="project-media"><img src="assets/work/{slug}.webp" alt="{esc(project['alt'])}" {dimensions} loading="{'eager' if eager else 'lazy'}" decoding="async"><span class="media-button" aria-hidden="true"><span class="play"></span></span></span>
-    <div class="project-meta"><div><h4 class="project-name">{esc(project['title'])}</h4><span class="project-category">{esc(project['category'])}</span></div><span class="duration">{esc(project['duration'])}</span></div>
+    title = esc(project["title"])
+    return f'''<article class="project-card project-open">
+  <div class="project-media">
+    <video data-autoplay muted playsinline loop controls preload="none" poster="assets/work/{slug}.webp" src="assets/work/{slug}.mp4" aria-label="{title}"></video>
+  </div>
+  <a class="project-meta" href="watch/{slug}.html" data-film="{slug}" data-description="{esc(project['description'])}" data-drive="https://drive.google.com/file/d/{project['drive_id']}/view" aria-label="Open {title} in a larger player">
+    <div><h4 class="project-name">{title}</h4><span class="project-category">{esc(project['category'])}</span></div><span class="duration">{esc(project['duration'])} <span class="arrow" aria-hidden="true"></span></span>
   </a>
 </article>'''
 
@@ -67,14 +68,26 @@ def watch_page(p, base, published):
         video["uploadDate"] = published
     return f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#FEFAF1"><script src="../theme.js"></script>
   {head}
   {structured(video)}
-  <link rel="icon" href="../assets/favicon.png"><link rel="stylesheet" href="../styles.css"></head>
+  <link rel="icon" href="../assets/favicon.png"><link rel="stylesheet" href="../styles.css"><script defer src="../playback.js"></script></head>
 <body class="watch-page"><main class="watch-shell wrap">
-  <a class="text-link" href="../index.html#{SECTIONS[p['section']]}">← Back to {esc(p['section'])}</a>
+  <nav class="watch-nav" aria-label="Project navigation">
+    <a class="text-link" href="../index.html#{SECTIONS[p['section']]}">← Back to {esc(p['section'])}</a>
+    <button class="theme-toggle" type="button" aria-label="Dark theme" aria-pressed="false" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path class="moon" d="M20.4 14.6A8.6 8.6 0 0 1 9.4 3.6a8.6 8.6 0 1 0 11 11Z"/>
+        <g class="sun">
+          <circle cx="12" cy="12" r="3.8"/>
+          <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/>
+        </g>
+      </svg>
+    </button>
+  </nav>
   <p class="eyebrow">{esc(p['category'])}</p><h1>{esc(p['title'])}</h1>
-  <video controls playsinline preload="metadata" aria-label="{esc(p['title'])}" poster="../{image}" src="../{clip}"></video>
-  <p>{esc(desc)}</p><div class="watch-links"><a class="button button-peach" href="../index.html#contact">Discuss a project</a>
+  <video data-autoplay controls muted playsinline preload="none" aria-label="{esc(p['title'])}" poster="../{image}" src="../{clip}"></video>
+  <p>{esc(desc)}</p><div class="watch-links"><a class="button button-accent" href="../index.html#contact">Discuss a project</a>
   <a class="text-link" href="https://drive.google.com/file/d/{p['drive_id']}/view">Watch the Drive original ↗</a></div>
 </main></body></html>
 '''
@@ -98,7 +111,7 @@ def main():
     html = region(html, "seo", metadata(title,desc,"assets/social-cover.jpg",base,"","Jatin Sood, video editor and graphic designer") + "\n" + structured(graph))
     for group, section in SECTIONS.items():
         group_projects = [p for p in projects if p["section"] == group]
-        cards = (card(p, eager=group == "Videos" and index < 2) for index, p in enumerate(group_projects))
+        cards = (card(p) for p in group_projects)
         html = region(html, section+"-cards", "\n".join(cards))
     home.write_text(html)
     directory = ROOT/"watch"
