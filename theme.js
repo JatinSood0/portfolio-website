@@ -3,6 +3,8 @@
 (() => {
   const key = "jatin-portfolio-theme";
   const root = document.documentElement;
+  // Lets CSS show the theme button from the first paint, so the nav never changes size.
+  root.classList.add("js");
   const system = matchMedia("(prefers-color-scheme: dark)");
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const toolbar = document.querySelector('meta[name="theme-color"]');

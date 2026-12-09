@@ -4,23 +4,116 @@ const dialog = document.querySelector("#project-dialog");
 const dialogBody = document.querySelector("#dialog-body");
 const dialogCategory = document.querySelector("#dialog-category");
 
-const businessSlides = [...document.querySelectorAll("[data-business-slide]")];
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+// Product & demo videos: a native horizontal scroller with dots and arrows.
+// Swiping, trackpads and the buttons all move the same scroll position.
+const gallery = document.querySelector("#business-gallery");
+const businessSlides = gallery ? [...gallery.querySelectorAll("[data-business-slide]")] : [];
 if (businessSlides.length > 1) {
   const controls = document.querySelector(".business-controls");
   const status = controls.querySelector("[role='status']");
-  let activeSlide = 0;
+  const dotGroup = controls.querySelector(".business-dots");
+  const titleOf = (slide) => slide.querySelector(".project-name").textContent;
+  let activeSlide = -1;
+  let scrollFrame = 0;
 
-  function showBusinessSlide(index) {
-    activeSlide = (index + businessSlides.length) % businessSlides.length;
-    businessSlides.forEach((slide, position) => { slide.hidden = position !== activeSlide; });
-    const title = businessSlides[activeSlide].querySelector(".project-name").textContent;
-    status.textContent = `${title}, project ${activeSlide + 1} of ${businessSlides.length}`;
+  const dots = businessSlides.map((slide, index) => {
+    const dot = document.createElement("button");
+    dot.type = "button";
+    dot.className = "business-dot";
+    dot.setAttribute("aria-label", `Show ${titleOf(slide)}`);
+    dot.setAttribute("aria-controls", "business-gallery");
+    dot.addEventListener("click", () => goTo(index));
+    dotGroup.append(dot);
+    return dot;
+  });
+
+  const offsetOf = (index) => businessSlides[index].offsetLeft - businessSlides[0].offsetLeft;
+
+  function markActive(index, announce) {
+    if (index === activeSlide) return;
+    activeSlide = index;
+    dots.forEach((dot, position) => dot.setAttribute("aria-current", String(position === index)));
+    businessSlides.forEach((slide, position) => {
+      slide.setAttribute("aria-label", `${position + 1} of ${businessSlides.length}`);
+      slide.setAttribute("aria-roledescription", "slide");
+    });
+    if (announce) status.textContent = `${titleOf(businessSlides[index])}, ${index + 1} of ${businessSlides.length}`;
   }
 
-  controls.querySelector("[data-business-prev]").addEventListener("click", () => showBusinessSlide(activeSlide - 1));
-  controls.querySelector("[data-business-next]").addEventListener("click", () => showBusinessSlide(activeSlide + 1));
-  showBusinessSlide(0);
+  function goTo(index, instant) {
+    const target = (index + businessSlides.length) % businessSlides.length;
+    gallery.scrollTo({ left: offsetOf(target), behavior: instant || reducedMotion.matches ? "auto" : "smooth" });
+    markActive(target, true);
+  }
+
+  gallery.addEventListener("scroll", () => {
+    cancelAnimationFrame(scrollFrame);
+    scrollFrame = requestAnimationFrame(() => {
+      const step = offsetOf(1) || 1;
+      const index = Math.min(businessSlides.length - 1, Math.max(0, Math.round(gallery.scrollLeft / step)));
+      markActive(index, true);
+    });
+  }, { passive: true });
+
+  gallery.addEventListener("keydown", (event) => {
+    if (event.target.closest("video") || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+      event.preventDefault();
+      goTo(activeSlide + (event.key === "ArrowRight" ? 1 : -1));
+    }
+  });
+
+  // Keyboard focus inside another slide brings that slide fully into view.
+  gallery.addEventListener("focusin", (event) => {
+    const index = businessSlides.findIndex((slide) => slide.contains(event.target));
+    if (index >= 0 && index !== activeSlide) goTo(index);
+  });
+
+  new ResizeObserver(() => gallery.scrollTo({ left: offsetOf(Math.max(activeSlide, 0)) })).observe(gallery);
+  controls.querySelector("[data-business-prev]").addEventListener("click", () => goTo(activeSlide - 1));
+  controls.querySelector("[data-business-next]").addEventListener("click", () => goTo(activeSlide + 1));
+  markActive(0, false);
   controls.hidden = false;
+  gallery.parentElement.classList.add("has-controls");
+}
+
+// FAQ: animate the native accordion. Without JavaScript the name attribute
+// still keeps one answer open at a time.
+const faqItems = [...document.querySelectorAll(".faq details")];
+const faqAnimations = new Map();
+
+function setFaq(item, open) {
+  const answer = item.querySelector(".faq-answer");
+  faqAnimations.get(item)?.cancel();
+  if (reducedMotion.matches || !answer.animate) {
+    item.open = open;
+    return;
+  }
+  const from = item.open ? answer.getBoundingClientRect().height : 0;
+  item.open = true;
+  const to = open ? answer.scrollHeight : 0;
+  const animation = answer.animate(
+    [{ height: `${from}px`, opacity: open ? 0 : 1 }, { height: `${to}px`, opacity: open ? 1 : 0 }],
+    { duration: open ? 380 : 300, easing: "cubic-bezier(.3, 0, .2, 1)" });
+  item.classList.toggle("is-closing", !open);
+  faqAnimations.set(item, animation);
+  animation.onfinish = () => {
+    faqAnimations.delete(item);
+    item.classList.remove("is-closing");
+    item.open = open;
+  };
+}
+
+for (const item of faqItems) {
+  item.removeAttribute("name");
+  item.querySelector("summary").addEventListener("click", (event) => {
+    event.preventDefault();
+    const opening = !item.open || item.classList.contains("is-closing");
+    if (opening) faqItems.forEach((other) => { if (other !== item && other.open && !other.classList.contains("is-closing")) setFaq(other, false); });
+    setFaq(item, opening);
+  });
 }
 
 function openFilm(link) {
@@ -93,7 +186,8 @@ dialog.addEventListener("click", (event) => {
       event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
 });
 
-const navLinks = [...document.querySelectorAll(".nav-dock a")];
+// Let’s Talk is left out, so About stays highlighted through the FAQs and Contact at the end of the page.
+const navLinks = [...document.querySelectorAll(".nav-dock a:not(.nav-contact)")];
 const sections = navLinks.map((link) => document.querySelector(link.hash));
 let scheduled = false;
 
@@ -111,6 +205,10 @@ function updateNavigation() {
     if (sections[index] === section) link.setAttribute("aria-current", "location");
     else link.removeAttribute("aria-current");
   });
+  // Work stays highlighted until the visitor reaches a section with its own visible nav link.
+  const current = navLinks.find((link) => link.getAttribute("aria-current"));
+  const showsCurrent = current && current.classList.contains("nav-link");
+  document.querySelector(".nav-dock a[href=\"#work\"]").classList.toggle("nav-home", !showsCurrent);
 }
 
 function scheduleNavigationUpdate() {
