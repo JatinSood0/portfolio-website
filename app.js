@@ -4,6 +4,25 @@ const dialog = document.querySelector("#project-dialog");
 const dialogBody = document.querySelector("#dialog-body");
 const dialogCategory = document.querySelector("#dialog-category");
 
+const businessSlides = [...document.querySelectorAll("[data-business-slide]")];
+if (businessSlides.length > 1) {
+  const controls = document.querySelector(".business-controls");
+  const status = controls.querySelector("[role='status']");
+  let activeSlide = 0;
+
+  function showBusinessSlide(index) {
+    activeSlide = (index + businessSlides.length) % businessSlides.length;
+    businessSlides.forEach((slide, position) => { slide.hidden = position !== activeSlide; });
+    const title = businessSlides[activeSlide].querySelector(".project-name").textContent;
+    status.textContent = `${title}, project ${activeSlide + 1} of ${businessSlides.length}`;
+  }
+
+  controls.querySelector("[data-business-prev]").addEventListener("click", () => showBusinessSlide(activeSlide - 1));
+  controls.querySelector("[data-business-next]").addEventListener("click", () => showBusinessSlide(activeSlide + 1));
+  showBusinessSlide(0);
+  controls.hidden = false;
+}
+
 function openFilm(link) {
   const title = document.createElement("h2");
   title.className = "dialog-title";

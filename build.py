@@ -45,12 +45,25 @@ def card(project):
     title = esc(project["title"])
     return f'''<article class="project-card project-open">
   <div class="project-media">
-    <video data-autoplay muted playsinline loop controls preload="none" poster="assets/work/{slug}.webp" src="assets/work/{slug}.mp4" aria-label="{title}"></video>
+    <video data-autoplay muted playsinline loop controls loading="lazy" preload="none" poster="assets/work/{slug}.webp" src="assets/work/{slug}.mp4" aria-label="{title}"></video>
   </div>
   <a class="project-meta" href="watch/{slug}.html" data-film="{slug}" data-description="{esc(project['description'])}" data-drive="https://drive.google.com/file/d/{project['drive_id']}/view" aria-label="Open {title} in a larger player">
     <div><h4 class="project-name">{title}</h4><span class="project-category">{esc(project['category'])}</span></div><span class="duration">{esc(project['duration'])} <span class="arrow" aria-hidden="true"></span></span>
   </a>
 </article>'''
+
+def business_slide(project):
+    slug = project["slug"]
+    headline = esc(project.get("headline", project["title"]))
+    description = esc(project["description"])
+    return f'''<div class="business-feature" data-business-slide>
+  <div class="business-film">{card(project)}</div>
+  <div class="business-copy">
+    <h4>{headline}</h4>
+    <p>{description}</p>
+    <a class="button button-accent" href="watch/{slug}.html">View project <span class="arrow" aria-hidden="true"></span></a>
+  </div>
+</div>'''
 
 def watch_page(p, base, published):
     slug = p["slug"]
@@ -73,7 +86,7 @@ def watch_page(p, base, published):
   {structured(video)}
   <link rel="icon" href="../assets/favicon.png"><link rel="stylesheet" href="../styles.css"><script defer src="../playback.js"></script></head>
 <body class="watch-page"><main class="watch-shell wrap">
-  <nav class="watch-nav" aria-label="Project navigation">
+  <nav class="watch-nav glass nav-glass" aria-label="Project navigation">
     <a class="text-link" href="../index.html#{SECTIONS[p['section']]}">← Back to {esc(p['section'])}</a>
     <button class="theme-toggle" type="button" aria-label="Dark theme" aria-pressed="false" hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -111,7 +124,8 @@ def main():
     html = region(html, "seo", metadata(title,desc,"assets/social-cover.jpg",base,"","Jatin Sood, video editor and graphic designer") + "\n" + structured(graph))
     for group, section in SECTIONS.items():
         group_projects = [p for p in projects if p["section"] == group]
-        cards = (card(p) for p in group_projects)
+        render = business_slide if section == "business" else card
+        cards = (render(p) for p in group_projects)
         html = region(html, section+"-cards", "\n".join(cards))
     home.write_text(html)
     directory = ROOT/"watch"

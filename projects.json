@@ -74,6 +74,19 @@
     "alt": "The Bright logo on a dark background in the software launch film",
     "drive_id": "132lMVxlK-_rtaMQBPRDsVmnfmqPLsBUQ",
     "seconds": 135,
-    "duration": "2:15"
+    "duration": "2:15",
+    "headline": "Introducing a GitHub integration."
+  },
+  {
+    "slug": "wavy-launch",
+    "title": "Wavy",
+    "section": "SaaS & business",
+    "category": "App launch",
+    "description": "A launch film for Wavy that uses animated type and app screens to show how people can discover events and meet in person.",
+    "alt": "The Wavy logo and launch message over a scene of two people meeting",
+    "drive_id": "1nGEPUKwxt45rOTO0k9M0T9uddNWPaLqB",
+    "seconds": 38,
+    "duration": "0:38",
+    "headline": "Launching Wavy."
   }
 ]
