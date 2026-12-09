@@ -1,5 +1,6 @@
 """Regenerate the static galleries and watch pages. Run with --url when deploying."""
 import argparse
+import hashlib
 import json
 import re
 from datetime import date
@@ -105,6 +106,16 @@ def watch_page(p, base, published):
 </main></body></html>
 '''
 
+ASSETS = ("styles.css", "theme.js", "hero-intro.js", "playback.js", "app.js")
+
+def version_assets(html):
+    """Add a content hash to each stylesheet and script link, so browsers and CDNs
+    fetch the new file after every change instead of serving an old cached copy."""
+    for name in ASSETS:
+        digest = hashlib.sha256((ROOT/name).read_bytes()).hexdigest()[:10]
+        html = re.sub(rf'((?:src|href)="(?:\.\./)?{re.escape(name)})(?:\?v=[0-9a-f]+)?"', rf'\1?v={digest}"', html)
+    return html
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--url", help="Production URL including any hosting subdirectory")
@@ -127,14 +138,14 @@ def main():
         render = business_slide if section == "business" else card
         cards = (render(p) for p in group_projects)
         html = region(html, section+"-cards", "\n".join(cards))
-    home.write_text(html)
+    home.write_text(version_assets(html))
     directory = ROOT/"watch"
     directory.mkdir(exist_ok=True)
     paths = [""]
     for p in projects:
         if not re.fullmatch(r"[a-z0-9-]+", p["slug"]): raise ValueError("Invalid project slug")
         path = f"watch/{p['slug']}.html"
-        (ROOT/path).write_text(watch_page(p, base, str(args.published_on) if args.published_on else None))
+        (ROOT/path).write_text(version_assets(watch_page(p, base, str(args.published_on) if args.published_on else None)))
         paths.append(path)
     if base:
         urls = ElementTree.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")

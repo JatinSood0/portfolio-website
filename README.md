@@ -9,6 +9,7 @@ Extract the ZIP into a folder, open that folder in VS Code, and open `index.html
 ## Change the work
 
 - Edit `projects.json` for project titles, descriptions, categories, durations, image descriptions, and original Drive file IDs. The local poster and video for each project share its slug in `assets/work/`.
+- Run `python build.py` after any change to `styles.css` or the scripts, as well as after catalog changes. It stamps each stylesheet and script link with a short version code (`styles.css?v=…`), so visitors’ browsers and the host’s cache load the new files instead of an old copy.
 - Run `python build.py` after catalog changes. It refreshes the homepage galleries and individual pages in `watch/`. The marked gallery and SEO regions in `index.html` are generated.
 - Projects listed under `Product & demo videos` appear in the homepage slider, one at a time, with dots and Previous/Next arrows. Visitors can also swipe. Add an optional `headline` to give a slide its own heading.
 - Growth & Performance (after the work) compares two real videos from the same channel: 199 views, then 74K a month later. The thumbnails are `assets/growth/before.webp` and `after.webp`; the titles and view counts are plain text in `index.html`. Update the counts when you refresh the numbers.
