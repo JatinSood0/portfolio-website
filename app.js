@@ -86,16 +86,18 @@ const faqAnimations = new Map();
 
 function setFaq(item, open) {
   const answer = item.querySelector(".faq-answer");
+  // Measure before cancelling, so a click mid-animation reverses from what is on screen instead of jumping.
+  const from = item.open ? answer.getBoundingClientRect().height : 0;
+  const fade = item.open ? Number(getComputedStyle(answer).opacity) : 0;
   faqAnimations.get(item)?.cancel();
   if (reducedMotion.matches || !answer.animate) {
     item.open = open;
     return;
   }
-  const from = item.open ? answer.getBoundingClientRect().height : 0;
   item.open = true;
   const to = open ? answer.scrollHeight : 0;
   const animation = answer.animate(
-    [{ height: `${from}px`, opacity: open ? 0 : 1 }, { height: `${to}px`, opacity: open ? 1 : 0 }],
+    [{ height: `${from}px`, opacity: fade }, { height: `${to}px`, opacity: open ? 1 : 0 }],
     { duration: open ? 380 : 300, easing: "cubic-bezier(.3, 0, .2, 1)" });
   item.classList.toggle("is-closing", !open);
   faqAnimations.set(item, animation);
@@ -128,7 +130,8 @@ function openFilm(link) {
   video.playsInline = true;
   video.preload = "metadata";
   const inlineVideo = link.closest(".project-card, .highlights-preview").querySelector("video");
-  video.muted = inlineVideo.muted;
+  // The visitor opened the player on purpose, so it starts with sound (the previews stay muted).
+  video.muted = false;
   video.poster = inlineVideo.poster;
   video.src = link.dataset.film ? `assets/work/${link.dataset.film}.mp4` : link.href;
   if (inlineVideo.currentTime > 0) video.currentTime = inlineVideo.currentTime;
@@ -161,7 +164,12 @@ function openFilm(link) {
 
   dialog.showModal();
   dialog.scrollTop = 0;
-  video.play().catch(() => { /* Playback is also available through the native controls. */ });
+  video.play().catch((error) => {
+    // A browser that still blocks sound gets the film muted; the controls can unmute it.
+    if (error.name !== "NotAllowedError" || !video.isConnected) return;
+    video.muted = true;
+    video.play().catch(() => { /* Playback is also available through the native controls. */ });
+  });
 }
 
 if (typeof dialog.showModal === "function") {
@@ -176,7 +184,13 @@ if (typeof dialog.showModal === "function") {
 }
 document.querySelector("#close-dialog").addEventListener("click", () => dialog.close());
 dialog.addEventListener("close", () => {
-  dialogBody.querySelector("video")?.pause();
+  const video = dialogBody.querySelector("video");
+  if (video) {
+    video.pause();
+    // Also stop the download: a removed video can keep buffering until it is garbage collected.
+    video.removeAttribute("src");
+    video.load();
+  }
   dialogBody.replaceChildren();
 });
 dialog.addEventListener("click", (event) => {
@@ -194,12 +208,14 @@ let scheduled = false;
 function updateNavigation() {
   scheduled = false;
   const atEnd = Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight - 1;
-  let section = sections.findLast((item) => item.getBoundingClientRect().top <= 124);
+  // Plain loops instead of findLast() and at(), which throw on iOS before 15.4.
+  let section;
+  for (const item of sections) if (item.getBoundingClientRect().top <= 124) section = item;
   if (atEnd) {
     // Short final sections can share the same scroll position after an anchor click.
     const target = sections.find((item) => "#" + item.id === location.hash);
     const aligned = target && target.getBoundingClientRect().top >= parseFloat(getComputedStyle(target).scrollMarginTop) - 2;
-    section = aligned ? target : sections.at(-1);
+    section = aligned ? target : sections[sections.length - 1];
   }
   navLinks.forEach((link, index) => {
     if (sections[index] === section) link.setAttribute("aria-current", "location");

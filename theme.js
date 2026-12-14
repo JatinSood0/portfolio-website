@@ -5,6 +5,8 @@
   const root = document.documentElement;
   // Lets CSS show the theme button from the first paint, so the nav never changes size.
   root.classList.add("js");
+  // iOS Safari only shows :active press states on pages with a touch listener. This one does nothing else.
+  document.addEventListener("touchstart", () => {}, { passive: true });
   const system = matchMedia("(prefers-color-scheme: dark)");
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const toolbar = document.querySelector('meta[name="theme-color"]');
