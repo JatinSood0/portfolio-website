@@ -718,3 +718,121 @@ html:not(.js) .theme-toggle, .theme-toggle .sun { display: none; }
   .review-card { transition: translate .25s cubic-bezier(.3, 0, .2, 1), border-color .25s, box-shadow .25s; }
   .review-card:hover { translate: 0 -3px; border-color: color-mix(in srgb, var(--purple) 45%, var(--line)); box-shadow: 0 10px 26px var(--shadow); }
 }
+
+/* Hero status line and second CTA */
+.hero-status { display: flex; align-items: center; gap: 8px; margin-bottom: clamp(4px, .8vw, 10px); color: var(--muted); font-size: 14px !important; }
+.status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: clamp(10px, 1.4vw, 18px); }
+.hero-actions .hero-cta { margin-top: 0; }
+.pill-ghost { color: var(--ink); border: 1px solid var(--line); background: transparent; }
+@media (hover: hover) and (pointer: fine) { .pill-ghost:is(:hover, :focus-visible) { background: var(--panel); } }
+@media (max-width: 480px) { .hero-actions { flex-wrap: nowrap; } .hero-actions .pill-button { padding-inline: 18px; } }
+
+/* Awesome channels I've worked with: one short strip of linked channels. */
+.channels { --band: var(--paper); }
+.channels h2 { font-size: clamp(30px, 3.2vw, 50px); }
+.channel-strip { list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: clamp(22px, 2.6vw, 36px) 0 0; padding: 0; border-top: 1px solid var(--line); }
+.channel-strip li + li { border-left: 1px solid var(--line); }
+.channel-strip a { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; height: 100%; padding: 18px clamp(12px, 1.4vw, 22px); color: var(--ink); }
+.channel-strip li:first-child a { padding-left: 0; }
+.ch-name { display: flex; white-space: nowrap; align-items: center; gap: 8px; font-size: clamp(16px, 1.3vw, 19px); font-weight: 600; letter-spacing: -.02em; }
+.ch-name .arrow { width: 11px; height: 11px; color: var(--faint); }
+.ch-pic { flex: none; width: 56px; height: 56px; overflow: hidden; border-radius: 50%; box-shadow: 0 0 0 1px var(--line); }
+.ch-pic img { width: 100%; height: 100%; object-fit: cover; scale: 1.06; }
+@media (hover: hover) and (pointer: fine) {
+  .ch-name .arrow { transition: translate .22s, color .22s; }
+  .channel-strip a:is(:hover, :focus-visible) .ch-name .arrow { color: var(--orange); translate: 2px -2px; }
+}
+@media (max-width: 900px) {
+  .channel-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .channel-strip li { border-bottom: 1px solid var(--line); }
+  .channel-strip li + li { border-left: 0; }
+  .channel-strip li:nth-child(even) { border-left: 1px solid var(--line); }
+  .channel-strip li a { padding-left: 0; }
+  .channel-strip li:nth-child(even) a { padding-left: 16px; }
+}
+
+/* What I can make for you: six services, plain text on divider lines. */
+.services { --band: var(--band-work); }
+.service-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(26px, 3vw, 44px) clamp(20px, 3vw, 48px); margin-top: clamp(26px, 3vw, 44px); }
+.service-grid > div { padding-top: 18px; border-top: 1px solid var(--line); }
+.service-grid h3 { font-size: clamp(17px, 1.4vw, 21px); font-weight: 600; letter-spacing: -.02em; }
+.service-grid p { margin-top: 8px; color: var(--muted); }
+@media (max-width: 900px) { .service-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .service-grid { grid-template-columns: 1fr; } }
+
+/* Behind the cut: bio as a quote with orange marks, lifts on hover like the review cards. */
+.about-quote { margin: 0; padding: clamp(22px, 3vw, 38px); border: 1px solid var(--line); border-radius: 22px; background: var(--paper); }
+.about-quote blockquote { margin: 0; }
+.about-quote p { position: relative; padding-left: clamp(48px, 4.6vw, 66px); color: var(--ink); font-size: clamp(17px, 1.5vw, 22px); font-weight: 550; line-height: 1.5; letter-spacing: -.02em; }
+.about-quote p::before, .about-quote p::after { color: var(--orange); font-family: Georgia, "Times New Roman", serif; font-weight: 700; line-height: 1; }
+.about-quote p::before { content: "\201C"; position: absolute; left: 0; top: -.12em; font-size: 3.8em; }
+.about-quote p::after { content: "\201D"; display: inline-block; margin-left: .2em; font-size: 2.6em; vertical-align: -.55em; line-height: 0; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .about-quote, .about-photo { transition: translate .25s cubic-bezier(.3, 0, .2, 1), border-color .25s, box-shadow .25s; }
+  .about-quote:hover, .about-photo:hover { translate: 0 -3px; border-color: color-mix(in srgb, var(--orange) 45%, var(--line)); box-shadow: 0 10px 26px var(--shadow); }
+}
+
+/* "And brands": brand names under the channel strip. */
+.brands-label { margin-top: clamp(22px, 2.4vw, 32px); color: var(--muted); font-size: 14px; }
+.brand-list { list-style: none; display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 0; padding: 0; }
+.brand-list li { padding: 9px 18px; border: 1px solid var(--line); border-radius: 100px; font-size: clamp(15px, 1.2vw, 17px); font-weight: 600; letter-spacing: -.02em; }
+
+/* Reviews: gold quote marks and an author row with a profile pic. */
+.review-card blockquote::before { content: "\201C"; display: block; height: .55em; margin-bottom: 8px; color: var(--yellow); font-family: Georgia, "Times New Roman", serif; font-size: 3em; font-weight: 700; line-height: 1; }
+.review-author { display: flex; align-items: center; gap: 12px; }
+.review-author img { flex: none; width: 40px; height: 40px; border-radius: 50%; object-fit: cover; scale: 1.06; box-shadow: 0 0 0 1px var(--line); }
+.review-author strong { display: block; color: var(--ink); font-size: 14px; font-weight: 600; }
+
+/* What I can make for you: cards with a line icon, lift on hover. */
+.service-grid > .service-card { padding: clamp(20px, 2.4vw, 30px); border: 1px solid var(--line); border-radius: 22px; background: var(--paper); }
+.service-card { --accent: var(--orange); }
+.service-card:nth-child(1), .service-card:nth-child(6) { --accent: var(--red); }
+.service-card:nth-child(4) { --accent: var(--blue); }
+.service-card:nth-child(2) { --accent: var(--magenta); }
+.service-icon { display: grid; place-items: center; width: 46px; height: 46px; margin-bottom: 18px; border-radius: 14px; color: var(--accent); background: color-mix(in srgb, var(--accent) 13%, var(--paper)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 28%, transparent); }
+.service-icon svg { width: 24px; height: 24px; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .service-card, .service-icon { transition: translate .25s cubic-bezier(.3, 0, .2, 1), border-color .25s, box-shadow .25s, background-color .25s; }
+  .service-card:hover { translate: 0 -3px; border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); box-shadow: 0 10px 26px var(--shadow); }
+  .service-card:hover .service-icon { background: color-mix(in srgb, var(--accent) 22%, var(--paper)); }
+}
+
+/* Motion graphics: After Effects easy-ease keyframe in AE purple on AE navy. */
+.service-card.service-ae { --accent: #9999FF; }
+.service-ae .service-icon { color: color-mix(in srgb, #9999FF 72%, #00005B); }
+[data-theme="dark"] .service-ae .service-icon { color: #9999FF; }
+
+/* Start a Partnership: soft gradient stroke glow on hover (Gemini-like), in theme colours. */
+.hero-cta { position: relative; }
+.hero-cta::before {
+  content: ""; position: absolute; inset: -2px; padding: 2px; border-radius: inherit; pointer-events: none; opacity: 0;
+  background: linear-gradient(110deg, var(--blue), var(--purple) 35%, var(--magenta) 65%, var(--orange));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+}
+.hero-actions .hero-cta { box-shadow: 0 2px 12px var(--shadow), -8px 0 18px -6px transparent, 8px 0 18px -6px transparent; }
+.hero-actions .hero-cta:is(:hover, :focus-visible) {
+  box-shadow: 0 0 18px -6px color-mix(in srgb, var(--purple) 70%, transparent), -8px 0 18px -6px color-mix(in srgb, var(--blue) 70%, transparent), 8px 0 18px -6px color-mix(in srgb, var(--orange) 70%, transparent);
+}
+.hero-cta:is(:hover, :focus-visible)::before { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-cta::before { transition: opacity .6s cubic-bezier(.4, 0, .2, 1); }
+  .hero-actions .hero-cta { transition: translate .25s cubic-bezier(.3, 0, .2, 1), box-shadow .6s cubic-bezier(.4, 0, .2, 1); }
+}
+@media (max-width: 360px) { .hero-actions { flex-wrap: wrap; } }
+
+/* Faster-feeling controls: no tap delay or grey flash on touch, and a quick press-in on every button. */
+a, button, summary, video, .reel-toggle { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+@media (prefers-reduced-motion: no-preference) {
+  .pill-button { transition: translate .25s cubic-bezier(.3, 0, .2, 1), box-shadow .25s, scale .14s ease-out; }
+  .hero-actions .hero-cta { transition: translate .25s cubic-bezier(.3, 0, .2, 1), box-shadow .6s cubic-bezier(.4, 0, .2, 1), scale .14s ease-out; }
+  .nav-contact { transition: background .22s, translate .22s cubic-bezier(.3, 0, .2, 1), box-shadow .22s, scale .14s ease-out; }
+  .nav-link, .theme-toggle, .button, .contact-row, .channel-strip a, .highlights-link, .reel-toggle span, .business-dots button { transition: background-color .2s, color .2s, scale .14s ease-out; }
+  .project-meta { transition: background-color .2s, scale .14s ease-out; }
+  .business-arrows button { transition: background .2s, border-color .2s, scale .14s ease-out; }
+  :is(.pill-button, .nav-contact, .nav-link, .theme-toggle, .button, .business-arrows button, .business-dots button):active { scale: .95; }
+  :is(.channel-strip a, .highlights-link, .contact-row):active { scale: .97; }
+  .project-meta:active { scale: .985; }
+  .reel-toggle:active span { scale: .85; }
+  .faq summary:active { color: var(--link); }
+}

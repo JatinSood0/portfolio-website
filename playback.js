@@ -31,8 +31,18 @@
     }
   }, { threshold: [0, .1] });
 
+  // Start buffering a little before a video scrolls in, so playback (and the play button) responds at once.
+  const warmer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.preload = "metadata";
+      warmer.unobserve(entry.target);
+    }
+  }, { rootMargin: "200px 0px" });
+
   for (const video of videos) {
     const state = states.get(video);
+    warmer.observe(video);
     video.addEventListener("pause", () => {
       if (state.pendingPauses) state.pendingPauses--;
       else state.userPaused = true;

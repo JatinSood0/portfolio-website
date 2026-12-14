@@ -23,8 +23,8 @@
 <!-- /seo -->
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <script src="hero-intro.js?v=2f8a4c0bc6" defer></script>
-  <link rel="stylesheet" href="styles.css?v=e08e7fa2b7">
-  <script src="playback.js?v=7071531943" defer></script>
+  <link rel="stylesheet" href="styles.css?v=28786e74d5">
+  <script src="playback.js?v=3e17291e14" defer></script>
   <script src="app.js?v=8ad3caf092" defer></script>
 </head>
 <body id="top">
@@ -56,9 +56,13 @@
     <section class="hero" aria-labelledby="hero-heading">
       <div class="wrap">
         <div class="hero-identity">
+          <p class="hero-status"><span class="status-dot" aria-hidden="true"></span>Open for projects and partnerships</p>
           <h1 id="hero-heading">Jatin Sood<span>.</span></h1>
           <p>Video editor &amp; motion designer</p>
-          <a class="pill-button pill-light hero-cta" href="#contact"><span class="pill-label">Start a Partnership</span> <span class="pill-icon" aria-hidden="true"><span class="arrow arrow-east"></span></span></a>
+          <div class="hero-actions">
+            <a class="pill-button pill-light hero-cta" href="#contact"><span class="pill-label">Start a Partnership</span> <span class="pill-icon" aria-hidden="true"><span class="arrow arrow-east"></span></span></a>
+            <a class="pill-button pill-ghost" href="#work"><span class="pill-label">View work</span></a>
+          </div>
         </div>
         <dl class="hero-stats" aria-label="Editing experience and audience">
           <div><dt>Client channel subscribers</dt><dd><span data-count>1.3</span>M</dd></div>
@@ -74,7 +78,7 @@
           <h2 id="work-heading">Explore my work<span>.</span></h2>
           <div class="highlights-preview">
             <div class="reel-thumb">
-              <video id="reel-preview" data-autoplay muted playsinline loop preload="none" poster="assets/work/bright-security.webp" src="assets/highlights.mp4" aria-label="Portfolio highlights preview"></video>
+              <video id="reel-preview" data-autoplay muted playsinline loop preload="none" poster="assets/work/bright-security.webp" src="assets/highlights-thumb.mp4" aria-label="Portfolio highlights preview"></video>
               <button class="reel-toggle" hidden type="button" aria-controls="reel-preview" aria-label="Play highlights preview"><span aria-hidden="true"></span></button>
             </div>
             <a class="highlights-link" href="assets/highlights.mp4" data-reel aria-label="Open portfolio highlights">Highlights <span class="arrow" aria-hidden="true"></span></a>
@@ -197,7 +201,7 @@
         <h2 id="growth-heading">Growth &amp; Performance<span>.</span></h2>
         <p>Two videos on the same channel, posted about a month apart. Views went from 199 to 74K. You could be the next one!</p>
         <dl class="growth-figures">
-          <div><dt>Earlier video</dt><dd>199</dd></div>
+          <div><dt>Views earlier</dt><dd>199</dd></div>
           <div><dt>A month later</dt><dd>74K</dd></div>
           <div><dt>More views</dt><dd>370×</dd></div>
         </dl>
@@ -221,13 +225,38 @@
       </div>
     </section>
 
+    <section class="channels section wrap" id="channels" aria-labelledby="channels-heading">
+      <h2 id="channels-heading">Channels and brands I've worked with<span>.</span></h2>
+      <ul class="channel-strip">
+        <li><a href="https://www.youtube.com/@mikeandmatty" target="_blank" rel="noopener"><span class="ch-pic"><img src="assets/channels/mikeandmatty.webp" width="56" height="56" loading="lazy" alt=""></span><span class="ch-name">MikeandMatty <span class="arrow" aria-hidden="true"></span></span></a></li>
+        <li><a href="https://www.youtube.com/@DoctorJonGo" target="_blank" rel="noopener"><span class="ch-pic"><img src="assets/channels/doctorjongo.webp" width="56" height="56" loading="lazy" alt=""></span><span class="ch-name">Dr. Jon Go <span class="arrow" aria-hidden="true"></span></span></a></li>
+        <li><a href="https://www.youtube.com/@NoSuitFinance" target="_blank" rel="noopener"><span class="ch-pic"><img src="assets/channels/nosuitfinance.webp" width="56" height="56" loading="lazy" alt=""></span><span class="ch-name">NoSuitFinance <span class="arrow" aria-hidden="true"></span></span></a></li>
+        <li><a href="https://www.youtube.com/@queenvest" target="_blank" rel="noopener"><span class="ch-pic"><img src="assets/channels/queenvest.webp" width="56" height="56" loading="lazy" alt=""></span><span class="ch-name">Queenvest <span class="arrow" aria-hidden="true"></span></span></a></li>
+        <li><a href="https://www.youtube.com/@BCLASERVISION" target="_blank" rel="noopener"><span class="ch-pic"><img src="assets/channels/bclaservision.webp" width="56" height="56" loading="lazy" alt=""></span><span class="ch-name">Dr. Erica Liu <span class="arrow" aria-hidden="true"></span></span></a></li>
+      </ul>
+      <p class="brands-label">Brands</p>
+      <ul class="brand-list"><li>Ambitio</li><li>Bright Security</li><li>Euloop</li><li>Wavy</li></ul>
+    </section>
+
+    <section class="services section wrap" id="services" aria-labelledby="services-heading">
+      <h2 id="services-heading">What I can make for you<span>.</span></h2>
+      <div class="service-grid">
+        <div class="service-card"><span class="service-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M10 9.2v5.6l4.6-2.8z" fill="currentColor" stroke="none"/></svg></span><h3>Long-form YouTube</h3><p>Explainers and Q&amp;A videos edited to keep viewers watching to the end.</p></div>
+        <div class="service-card"><span class="service-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/><path d="M10.6 8.6v4.8l4-2.4z" fill="currentColor" stroke="none"/></svg></span><h3>Shorts and Reels</h3><p>Vertical clips with hooks and captions for YouTube, Instagram and LinkedIn.</p></div>
+        <div class="service-card service-ae"><span class="service-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 4h13l-5.4 7.1v1.8L18.5 20h-13l5.4-7.1v-1.8z" fill="currentColor" stroke="currentColor" stroke-width=".8"/></svg></span><h3>Motion graphics</h3><p>Charts, counters and simple visuals that make complex ideas easy to follow.</p></div>
+        <div class="service-card"><span class="service-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M8.5 13h7M8.5 16.5h4.5"/></svg></span><h3>Scripts and topics</h3><p>Topic research and scripts written in your voice, ready for you to record.</p></div>
+        <div class="service-card"><span class="service-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5c2.6-1.3 4.6-1.4 5-1 .4.4.3 2.4-1 5L13 14l-3-3z"/><path d="M10 11l-3.5-.5L4 13l4 1"/><path d="M13 14l.5 3.5L11 20l-1-4"/><path d="M6.5 17.5c-1 .5-2 2.5-2 2.5s2-1 2.5-2"/><circle cx="15.5" cy="8.5" r="1.2"/></svg></span><h3>Product launch or demo video</h3><p>Launch films and product demos that show what your app does and why it matters.</p></div>
+        <div class="service-card"><span class="service-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9"/><path d="M12 3v9l6.4 6.4"/><path d="M3 12h9"/></svg></span><h3>Channel management and branding</h3><p>Uploads, titles, descriptions, thumbnails and banners, plus a monthly look at what is working.</p></div>
+      </div>
+    </section>
+
     <section class="reviews section wrap" id="reviews" aria-labelledby="reviews-heading">
       <h2 id="reviews-heading">What clients say about me<span>.</span></h2>
       <div class="review-grid">
         <figure class="review-card">
-          <span class="rating" role="img" aria-label="Sample rating: five out of five stars"><i></i><i></i><i></i><i></i><i></i></span>
-          <blockquote>The edit made the main point easy to follow and kept the conversation feeling natural.</blockquote>
-          <figcaption>Sample review · YouTube editing</figcaption>
+          <span class="rating" role="img" aria-label="Rating: five out of five stars"><i></i><i></i><i></i><i></i><i></i></span>
+          <blockquote>Jatin has been wonderful and easy to work with and does a great job editing. He has helped me grow my channel.</blockquote>
+          <figcaption class="review-author"><img src="assets/channels/nosuitfinance.webp" width="40" height="40" loading="lazy" alt=""><span><strong>Erik Goodge, CFA, CFP&reg;</strong><span>NoSuitFinance</span></span></figcaption>
         </figure>
         <figure class="review-card">
           <span class="rating" role="img" aria-label="Sample rating: five out of five stars"><i></i><i></i><i></i><i></i><i></i></span>
@@ -235,14 +264,14 @@
           <figcaption>Sample review · Product launch</figcaption>
         </figure>
         <figure class="review-card">
-          <span class="rating" role="img" aria-label="Sample rating: five out of five stars"><i></i><i></i><i></i><i></i><i></i></span>
-          <blockquote>The first cut got straight to the point. The captions made the short easy to follow with the sound off.</blockquote>
-          <figcaption>Sample review · Short-form editing</figcaption>
+          <span class="rating" role="img" aria-label="Rating: five out of five stars"><i></i><i></i><i></i><i></i><i></i></span>
+          <blockquote>I love the edits. They are much clearer than my previous videos.</blockquote>
+          <figcaption class="review-author"><img src="assets/channels/queenvest.webp" width="40" height="40" loading="lazy" alt=""><span><strong>Ruzanna Queenan, CFA&reg;</strong><span>Queenvest</span></span></figcaption>
         </figure>
         <figure class="review-card">
-          <span class="rating" role="img" aria-label="Sample rating: five out of five stars"><i></i><i></i><i></i><i></i><i></i></span>
-          <blockquote>We could give feedback on individual scenes and see how each change fit into the finished piece.</blockquote>
-          <figcaption>Sample review · Creative direction</figcaption>
+          <span class="rating" role="img" aria-label="Rating: five out of five stars"><i></i><i></i><i></i><i></i><i></i></span>
+          <blockquote>Amazing turnaround times, excellent communication and full transparency. Jatin edits great videos.</blockquote>
+          <figcaption class="review-author"><img src="assets/channels/bclaservision.webp" width="40" height="40" loading="lazy" alt=""><span><strong>Dr. Erica Liu</strong><span>Beach Cities Laser Vision</span></span></figcaption>
         </figure>
       </div>
     </section>
@@ -251,10 +280,9 @@
       <div class="about-inner">
         <h2 id="about-heading">Behind the cut<span>.</span></h2>
         <img class="about-photo" src="assets/jatin.webp" width="700" height="875" loading="lazy" alt="Jatin Sood in a dark suit, buttoning his jacket in a hotel corridor">
-        <div class="about-copy">
-          <p>I’m Jatin, a video editor, motion graphics designer, and electronics and communication engineering student at NIT Hamirpur. I’ve worked on creator-led YouTube channels, short-form campaigns for Ambitio, and product launch films for Bright Security.</p>
-          <p>At Euloop, I led a team of editors working on AI ads and creator content. As creative director and media head at Wavy, I worked directly with the founders on the app launch. My editing tools include Premiere Pro, After Effects, and DaVinci Resolve.</p>
-        </div>
+        <figure class="about-copy about-quote">
+          <blockquote><p>I'm an engineering student and video editor. For the past two years I've worked with creators and professionals on long-form YouTube videos, short-form content and animated graphics, including finance channels I've built from scratch, working directly with the founders.</p></blockquote>
+        </figure>
       </div>
     </section>
 
