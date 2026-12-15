@@ -12,7 +12,7 @@ from xml.etree import ElementTree
 ROOT = Path(__file__).resolve().parent
 PROFILE = "https://www.linkedin.com/in/jatinsood-/"
 # Production defaults, so a plain `python build.py` keeps the absolute social-preview URLs.
-SITE_URL = "https://jatinsood.xyz/"
+SITE_URL = "https://jatinsoodstudio.com/"
 FIRST_PUBLISHED = "2025-10-29"  # first commit of the repo; change if the site went live later
 SECTIONS = {"Videos": "videos", "Shorts": "shorts", "Product & demo videos": "business"}
 # Cloudflare serves watch/<slug>.html at watch/<slug> and index.html at /, and answers the .html
@@ -101,7 +101,7 @@ def watch_page(p, base, published):
   <meta name="theme-color" content="#FEFAF1"><script src="../theme.js"></script>
   {head}
   {structured(video)}
-  <link rel="icon" href="../assets/favicon.png"><link rel="stylesheet" href="../styles.css"><script defer src="../playback.js"></script>
+  <link rel="icon" href="../assets/favicon-j.png"><link rel="apple-touch-icon" href="../assets/apple-touch-icon.png"><link rel="stylesheet" href="../styles.css"><script defer src="../playback.js"></script>
   {PREFETCH % "/"}</head>
 <body class="watch-page"><main class="watch-shell wrap">
   <nav class="watch-nav glass nav-glass" aria-label="Project navigation">

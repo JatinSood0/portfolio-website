@@ -210,7 +210,12 @@ function updateNavigation() {
   const atEnd = Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight - 1;
   // Plain loops instead of findLast() and at(), which throw on iOS before 15.4.
   let section;
-  for (const item of sections) if (item.getBoundingClientRect().top <= 124) section = item;
+  // Nav order need not match page order, so pick the reached section that sits lowest on the page.
+  let best = -Infinity;
+  for (const item of sections) {
+    const top = item.getBoundingClientRect().top;
+    if (top <= 124 && top > best) { best = top; section = item; }
+  }
   if (atEnd) {
     // Short final sections can share the same scroll position after an anchor click.
     const target = sections.find((item) => "#" + item.id === location.hash);
@@ -239,3 +244,33 @@ window.addEventListener("hashchange", scheduleNavigationUpdate);
 new ResizeObserver(scheduleNavigationUpdate).observe(document.body);
 updateNavigation();
 document.querySelector("#year").textContent = new Date().getFullYear();
+
+// Calendly: start loading well before the contact card is reached, then fade it in over a placeholder.
+(() => {
+  const frame = document.querySelector(".booking-frame");
+  const iframe = frame?.querySelector("iframe[data-src]");
+  if (!iframe) return;
+  let started = false;
+  const start = () => {
+    if (started) return;
+    started = true;
+    // Calendly draws its calendar a moment after the frame loads; fade in then if its ready message has not come.
+    iframe.addEventListener("load", () => setTimeout(() => frame.classList.remove("is-loading"), 1200), { once: true });
+    iframe.src = iframe.dataset.src;
+  };
+  // Calendly posts "calendly.event_type_viewed" once the calendar has actually drawn.
+  window.addEventListener("message", (event) => {
+    if (event.origin === "https://calendly.com" && String(event.data?.event).startsWith("calendly.")) frame.classList.remove("is-loading");
+  });
+  // Load it quietly once the page itself has finished, so it is ready before anyone scrolls down.
+  const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 1500));
+  window.addEventListener("load", () => idle(start, { timeout: 3000 }), { once: true });
+  if (document.readyState === "complete") idle(start, { timeout: 3000 });
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) { observer.disconnect(); start(); }
+    }, { rootMargin: "2000px 0px" });
+    observer.observe(frame);
+  } else start();
+  document.querySelectorAll('a[href="#contact"], a[href="#book"]').forEach((link) => link.addEventListener("pointerdown", start, { once: true }));
+})();
