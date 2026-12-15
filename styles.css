@@ -871,7 +871,7 @@ a, button, summary, video, .reel-toggle { -webkit-tap-highlight-color: transpare
 }
 
 /* Small phones: the arrow moves to the card corner so the longer channel names fit inside the card. */
-@media (max-width: 420px) {
+@media (max-width: 460px) {
   .channel-strip a { position: relative; padding: 14px; }
   .ch-name { font-size: 14.5px; white-space: normal; text-wrap: balance; }
   .ch-name .arrow { position: absolute; top: 12px; right: 12px; }
@@ -997,4 +997,66 @@ a, button, summary, video, .reel-toggle { -webkit-tap-highlight-color: transpare
 .footer-in { display: inline-grid; place-items: center; width: 26px; height: 26px; margin-top: 6px; border-radius: 6px; background: var(--ink); }
 .footer-in svg { width: 15px; height: 15px; fill: var(--paper); }
 .footer-in:hover { background: var(--orange); }
-@media (max-width: 760px) { .footer-card { flex-basis: 100%; } }
+@media (max-width: 480px) { .footer-card { flex-basis: 100%; } }
+
+/* Nav: between 581 and 660px the full nav (about 624px) no longer fits, so tighten the padding. */
+@media (min-width: 581px) and (max-width: 660px) {
+  .nav-dock .nav-link, .nav-dock .nav-contact { padding-inline: 11px; }
+  .nav-dock .brand { padding-inline: 8px; }
+}
+/* Smallest phones: let the contact column shrink and the email address wrap at the @. */
+@media (max-width: 760px) { .contact-panel { grid-template-columns: minmax(0, 1fr); } }
+.contact-card-text strong { overflow-wrap: break-word; }
+@media (max-width: 360px) {
+  .contact-card { gap: 10px; padding: 14px; }
+  .contact-card-icon { width: 36px; height: 36px; }
+  .contact-card-text strong { font-size: 14px; }
+}
+
+/* Footer: a "Links" column next to the signature card; copyright sits alone at the very bottom. */
+.footer { flex-wrap: wrap; align-items: flex-start; }
+.footer-links { display: grid; justify-items: start; gap: 2px; padding-right: clamp(0px, 6vw, 80px); }
+.footer .footer-head { margin: 0 0 8px; color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
+.footer-links a { display: inline-flex; align-items: center; gap: 7px; min-height: 34px; color: var(--ink); font-size: 15px; }
+@media (hover: hover) { .footer-links a:hover { color: var(--orange); } }
+.footer-links a:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; border-radius: 4px; }
+.footer .footer-copy { flex-basis: 100%; margin-top: 10px; padding-top: 16px; border-top: 1px solid var(--line); text-align: center; }
+.footer .footer-name, .footer .footer-head { line-height: 24px; }
+@media (max-width: 760px) { .footer .footer-copy { text-align: left; } .footer-links { padding-right: 0; } }
+@media (max-width: 480px) { .footer-links { flex-basis: 100%; margin-top: 8px; } }
+/* Phones: the white booking card reaches 12px further each side, so Calendly's content gets a white margin. */
+@media (max-width: 760px) { .booking-frame { margin-inline: -12px; padding-inline: 12px; } }
+
+/* Hero: round portrait at the right end, level with the name. */
+.hero-top { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.hero-photo { flex: none; width: clamp(150px, 19vw, 240px); height: auto; aspect-ratio: 1; border-radius: 50%; object-fit: cover; background: #0d1a12; box-shadow: 0 0 0 1px var(--line), 0 14px 40px var(--shadow); }
+@media (max-width: 580px) {
+  .hero-top { flex-direction: column-reverse; align-items: flex-start; gap: 18px; }
+  .hero-photo { width: 96px; }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .hero-photo { transition: scale .35s cubic-bezier(.3, 0, .2, 1), box-shadow .35s; }
+  .hero-photo:hover { scale: 1.04; box-shadow: 0 0 0 3px var(--orange), 0 18px 48px var(--shadow); }
+}
+/* Start a project: a single orange ring and glow on hover, matching the site's accent. */
+.hero-cta::before { background: var(--orange); }
+.hero-actions .hero-cta { --cta-glow: 0 0 0 0 transparent, 0 0 22px -2px color-mix(in srgb, var(--orange) 65%, transparent), 0 6px 20px var(--shadow); }
+/* Plan buttons and the email card: arrows nudge up-right and turn orange on hover, like the channel and brand cards. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .plan-cta .arrow, .contact-card .arrow { transition: translate .22s, color .22s; }
+  :is(.plan-cta, .contact-card):is(:hover, :focus-visible) .arrow { translate: 2px -2px; }
+  .plan:not(.plan-featured) .plan-cta:is(:hover, :focus-visible) .arrow, .contact-card:is(:hover, :focus-visible) .arrow { color: var(--orange); }
+}
+/* Entrance: the hero photo and the first two video cards resolve in with the hero text. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-entering .hero-photo { animation: hero-resolve 1100ms 40ms backwards; }
+  .hero-entering #videos .projects > .project-card:nth-child(-n+2) { animation: hero-resolve 1100ms 190ms backwards; }
+  .hero-entering #videos .projects > .project-card:nth-child(2) { animation-delay: 230ms; }
+}
+/* Entrance: the work and Videos headings resolve in too, before the first two cards. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-entering #work .work-heading-group > *, .hero-entering #videos .collection-head > * { animation: hero-resolve 1100ms 130ms backwards; }
+  .hero-entering #work .work-heading-group > :nth-child(2) { animation-delay: 150ms; }
+  .hero-entering #videos .collection-head > * { animation-delay: 165ms; }
+  .hero-entering #videos .collection-head > p { animation-delay: 180ms; }
+}

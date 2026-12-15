@@ -153,7 +153,7 @@ def main():
     graph = {"@context": "https://schema.org", "@type":"ProfilePage", "name":title,
              "mainEntity":{"@type":"Person","name":"Jatin Sood","jobTitle":"Video editor and motion graphics designer",
                            "sameAs":[PROFILE],"knowsAbout":["Video editing","Motion graphics","Product demo videos","YouTube editing"]}}
-    html = region(html, "seo", metadata(title,desc,"assets/social-cover.jpg",base,"","Jatin Sood, video editor and motion designer", "Jatin Sood") + "\n" + structured(graph))
+    html = region(html, "seo", metadata(title,desc,"assets/social-cover.jpg",base,"","Jatin Sood, video editor and motion designer") + "\n" + structured(graph))
     for group, section in SECTIONS.items():
         group_projects = [p for p in projects if p["section"] == group]
         render = business_slide if section == "business" else card
