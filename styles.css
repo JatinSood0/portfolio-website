@@ -978,3 +978,8 @@ a, button, summary, video, .reel-toggle { -webkit-tap-highlight-color: transpare
 .contact-card .arrow { flex: none; }
 @media (hover: hover) { .contact-card:hover { background: #ffffff1a; border-color: #ffffff70; translate: 0 -2px; } }
 .contact-card:focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; }
+
+/* Contact: LinkedIn and Drive sit in one row under the email card, same width as it. */
+.contact-copy .contact-links { flex-wrap: nowrap; max-width: 440px; margin-top: 12px; }
+.contact-copy .contact-tile-wide { flex: 1 1 auto; min-width: 0; text-align: left; line-height: 1.25; }
+@media (max-width: 420px) { .contact-copy .contact-tile-wide { padding-inline: 14px; font-size: 12.5px; } }
