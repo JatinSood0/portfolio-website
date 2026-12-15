@@ -26,11 +26,11 @@ PREFETCH = '<script type="speculationrules">{"prefetch": [{"where": {"href_match
 def esc(value):
     return escape(str(value), quote=True)
 
-def metadata(title, description, poster, base, current, image_alt):
+def metadata(title, description, poster, base, current, image_alt, tab_title=None):
     image = urljoin(base, poster) if base else poster
     entries = {"og:type": "website", "og:site_name": "Jatin Sood", "og:title": title,
                "og:description": description, "og:image": image, "og:image:alt": image_alt}
-    tags = [f'<title>{esc(title)}</title>', f'<meta name="description" content="{esc(description)}">']
+    tags = [f'<title>{esc(tab_title or title)}</title>', f'<meta name="description" content="{esc(description)}">']
     if base:
         entries["og:url"] = urljoin(base, current)
         tags.append(f'<link rel="canonical" href="{esc(entries["og:url"])}">')
@@ -153,7 +153,7 @@ def main():
     graph = {"@context": "https://schema.org", "@type":"ProfilePage", "name":title,
              "mainEntity":{"@type":"Person","name":"Jatin Sood","jobTitle":"Video editor and motion graphics designer",
                            "sameAs":[PROFILE],"knowsAbout":["Video editing","Motion graphics","Product demo videos","YouTube editing"]}}
-    html = region(html, "seo", metadata(title,desc,"assets/social-cover.jpg",base,"","Jatin Sood, video editor and motion designer") + "\n" + structured(graph))
+    html = region(html, "seo", metadata(title,desc,"assets/social-cover.jpg",base,"","Jatin Sood, video editor and motion designer", "Jatin Sood") + "\n" + structured(graph))
     for group, section in SECTIONS.items():
         group_projects = [p for p in projects if p["section"] == group]
         render = business_slide if section == "business" else card
