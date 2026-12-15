@@ -101,7 +101,7 @@ def watch_page(p, base, published):
   <meta name="theme-color" content="#FEFAF1"><script src="../theme.js"></script>
   {head}
   {structured(video)}
-  <link rel="icon" href="../assets/favicon-j.png"><link rel="apple-touch-icon" href="../assets/apple-touch-icon.png"><link rel="stylesheet" href="../styles.css"><script defer src="../playback.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-j.png"><link rel="apple-touch-icon" href="../assets/apple-touch-icon.png"><link rel="stylesheet" href="../styles.css"><script defer src="../playback.js"></script>
   {PREFETCH % "/"}</head>
 <body class="watch-page"><main class="watch-shell wrap">
   <nav class="watch-nav glass nav-glass" aria-label="Project navigation">
