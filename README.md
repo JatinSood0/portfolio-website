@@ -17,7 +17,7 @@ I edit long-form YouTube videos, Shorts and Reels, motion graphics, and product 
 
 - Email: [hello@jatinsoodstudio.com](mailto:hello@jatinsoodstudio.com)
 - Book a call: [calendly.com/jatinsood](https://calendly.com/jatinsood/30min)
-- LinkedIn: [linkedin.com/in/jatinsood-](https://www.linkedin.com/in/jatinsood-/)
+- LinkedIn: [linkedin.com/in/jatinsoodstudio](https://www.linkedin.com/in/jatinsoodstudio/)
 
 ## Rights
 

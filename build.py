@@ -10,7 +10,7 @@ from urllib.parse import urljoin, urlparse
 from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parent
-PROFILE = "https://www.linkedin.com/in/jatinsood-/"
+PROFILE = "https://www.linkedin.com/in/jatinsoodstudio/"
 # Production defaults, so a plain `python build.py` keeps the absolute social-preview URLs.
 SITE_URL = "https://jatinsoodstudio.com/"
 FIRST_PUBLISHED = "2025-10-29"  # first commit of the repo; change if the site went live later
