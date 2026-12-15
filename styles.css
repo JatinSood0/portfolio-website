@@ -1069,3 +1069,11 @@ a, button, summary, video, .reel-toggle { -webkit-tap-highlight-color: transpare
 @media (max-width: 900px) { .plans-note { max-width: 520px; } }
 .plans-note a { color: var(--orange); font-weight: 600; text-decoration-color: color-mix(in srgb, var(--orange) 55%, transparent); }
 @media (hover: hover) { .plans-note a:hover { text-decoration-color: var(--orange); } }
+/* Footer social icons sit side by side. */
+.footer-social { display: flex; gap: 8px; margin-top: 6px; }
+.footer-social .footer-in { margin-top: 0; }
+/* Nav: no pill behind the current section; its label just turns orange. */
+.nav-link[aria-current="location"], .nav-link.nav-home { background: none; border-color: transparent; box-shadow: none; }
+.nav-link[aria-current="location"] { color: var(--orange); }
+@media (hover: hover) { .nav-link:hover { background: none; color: var(--orange); } }
+.nav-link:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
