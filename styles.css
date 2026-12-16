@@ -1077,3 +1077,20 @@ a, button, summary, video, .reel-toggle { -webkit-tap-highlight-color: transpare
 .nav-link[aria-current="location"] { color: var(--orange); }
 @media (hover: hover) { .nav-link:hover { background: none; color: var(--orange); } }
 .nav-link:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+/* Growth: both video cards open the real video on YouTube; the channel name links too. */
+.yt-card { position: relative; }
+.yt-card-link { position: absolute; inset: 0; z-index: 2; border-radius: inherit; }
+.yt-card-link:focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; }
+.growth-copy p a { color: var(--ink); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--orange) 60%, transparent); text-underline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .yt-card { transition: translate .25s cubic-bezier(.3, 0, .2, 1), box-shadow .25s; }
+  .yt-card:has(.yt-card-link:hover) { translate: 0 -3px; box-shadow: 0 12px 30px var(--shadow); }
+}
+@media (hover: hover) { .growth-copy p a:hover { color: var(--orange); } }
+.growth-copy .hl { color: var(--orange); font-weight: 600; }
+.plans-note strong { color: var(--ink); font-weight: 600; }
+/* Email never pushes past its column on small phones: break at the <wbr> points first, anywhere as a last resort. */
+.contact-card-text { min-width: 0; }
+.contact-card-text strong, .footer-line a { overflow-wrap: anywhere; }
+@media (max-width: 400px) { .contact-card { gap: 10px; padding: 14px; } .contact-card-icon { width: 36px; height: 36px; } .contact-card-text strong { font-size: 14px; } }
+.contact-card-text .em-part { display: inline-block; max-width: 100%; }

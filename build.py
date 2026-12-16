@@ -57,6 +57,17 @@ def page_link(slug):
 def home_link(anchor):
     return f"../#{anchor}" if CLEAN_URLS else f"../index.html#{anchor}"
 
+def drive_attr(project):
+    # Projects without a Drive original (client shorts) simply leave the attribute out.
+    drive = project.get("drive_id")
+    return f' data-drive="https://drive.google.com/file/d/{drive}/view"' if drive else ""
+
+def drive_link(project):
+    drive = project.get("drive_id")
+    if not drive:
+        return ""
+    return f'\n  <a class="text-link" href="https://drive.google.com/file/d/{drive}/view">Watch the Drive original <span class="arrow" aria-hidden="true"></span></a>'
+
 def card(project):
     slug = project["slug"]
     title = esc(project["title"])
@@ -64,7 +75,7 @@ def card(project):
   <div class="project-media">
     <video data-autoplay muted playsinline loop controls preload="none" poster="assets/work/{slug}.webp" src="assets/work/{slug}.mp4" aria-label="{title}"></video>
   </div>
-  <a class="project-meta" href="{page_link(slug)}" data-film="{slug}" data-description="{esc(project['description'])}" data-drive="https://drive.google.com/file/d/{project['drive_id']}/view" aria-label="Open {title} in a larger player">
+  <a class="project-meta" href="{page_link(slug)}" data-film="{slug}" data-description="{esc(project['description'])}"{drive_attr(project)} aria-label="Open {title} in a larger player">
     <div><h4 class="project-name">{title}</h4><span class="project-category">{esc(project['category'])}</span></div><span class="duration">{esc(project['duration'])} <span class="arrow" aria-hidden="true"></span></span>
   </a>
 </article>'''
@@ -118,8 +129,7 @@ def watch_page(p, base, published):
   </nav>
   <p class="eyebrow">{esc(p['category'])}</p><h1>{esc(p['title'])}</h1>
   <video data-autoplay controls muted playsinline preload="none" aria-label="{esc(p['title'])}" poster="../{image}" src="../{clip}"></video>
-  <p>{esc(desc)}</p><div class="watch-links"><a class="button button-accent" href="{home_link('contact')}">Discuss a project</a>
-  <a class="text-link" href="https://drive.google.com/file/d/{p['drive_id']}/view">Watch the Drive original <span class="arrow" aria-hidden="true"></span></a></div>
+  <p>{esc(desc)}</p><div class="watch-links"><a class="button button-accent" href="{home_link('contact')}">Discuss a project</a>{drive_link(p)}</div>
 </main></body></html>
 '''
 
