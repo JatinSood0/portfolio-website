@@ -828,6 +828,9 @@ html:not(.js) .theme-toggle, .theme-toggle .sun { display: none; }
 .service-card.service-ae { --accent: #9999FF; }
 .service-ae .service-icon { color: color-mix(in srgb, #9999FF 72%, #00005B); }
 [data-theme="dark"] .service-ae .service-icon { color: #9999FF; }
+.service-card.service-yt { --accent: #FF0000; }
+.service-yt .service-icon { color: #FF0000; }
+[data-theme="dark"] .service-yt .service-icon { color: #FF3333; }
 
 /* Start a project: soft gradient stroke glow on hover, in theme colours. */
 .hero-cta { position: relative; }
