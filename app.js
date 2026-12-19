@@ -200,7 +200,7 @@ dialog.addEventListener("click", (event) => {
       event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
 });
 
-// Let’s Talk is left out, so About stays highlighted through the FAQs and Contact at the end of the page.
+// Let’s Talk is left out, so Packages stays highlighted through the FAQs and Contact at the end of the page.
 const navLinks = [...document.querySelectorAll(".nav-dock a:not(.nav-contact)")];
 const sections = navLinks.map((link) => document.querySelector(link.hash));
 let scheduled = false;

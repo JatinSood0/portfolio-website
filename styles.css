@@ -1094,3 +1094,12 @@ a, button, summary, video, .reel-toggle { -webkit-tap-highlight-color: transpare
 .contact-card-text strong, .footer-line a { overflow-wrap: anywhere; }
 @media (max-width: 400px) { .contact-card { gap: 10px; padding: 14px; } .contact-card-icon { width: 36px; height: 36px; } .contact-card-text strong { font-size: 14px; } }
 .contact-card-text .em-part { display: inline-block; max-width: 100%; }
+
+/* Contact: reply-time promise */
+.contact-copy .reply-time { display: flex; align-items: center; gap: 8px; margin-top: -4px; font-size: 14px; color: inherit; opacity: .85; }
+.reply-time strong { color: inherit; font-weight: 700; }
+.reply-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 3px rgba(34, 197, 94, .18); flex: none; }
+
+/* Packages: value anchor under price */
+.plan-worth { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+.plan-worth strong { color: var(--orange); font-weight: 600; }
