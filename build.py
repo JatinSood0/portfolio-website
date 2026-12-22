@@ -129,7 +129,7 @@ def watch_page(p, base, published):
   </nav>
   <p class="eyebrow">{esc(p['category'])}</p><h1>{esc(p['title'])}</h1>
   <video data-autoplay controls muted playsinline preload="none" aria-label="{esc(p['title'])}" poster="../{image}" src="../{clip}"></video>
-  <p>{esc(desc)}</p><div class="watch-links"><a class="button button-accent" href="{home_link('contact')}">Discuss a project</a>{drive_link(p)}</div>
+  <p>{esc(desc)}</p><div class="watch-links"><a class="button button-accent" href="{home_link('book')}">Book a call</a>{drive_link(p)}</div>
 </main></body></html>
 '''
 
@@ -162,7 +162,7 @@ def main():
     desc = "Explore Jatin Sood’s YouTube edits, Shorts, motion graphics, and product and demo videos. Get in touch about editing for your channel, product or business."
     graph = {"@context": "https://schema.org", "@type":"ProfilePage", "name":title,
              "mainEntity":{"@type":"Person","name":"Jatin Sood","jobTitle":"Video editor and motion graphics designer",
-                           "sameAs":[PROFILE],"knowsAbout":["Video editing","Motion graphics","Product demo videos","YouTube editing"]}}
+                           "sameAs":[PROFILE,"https://www.instagram.com/jatinsoodstudio/","https://x.com/jatinsoodstudio"],"knowsAbout":["Video editing","Motion graphics","Product demo videos","YouTube editing"]}}
     html = region(html, "seo", metadata(title,desc,"assets/social-cover.jpg",base,"","Jatin Sood, video editor and motion designer") + "\n" + structured(graph))
     for group, section in SECTIONS.items():
         group_projects = [p for p in projects if p["section"] == group]
