@@ -57,6 +57,22 @@
     }
   }, { rootMargin: "50% 0px" });
 
+  // Clips below the first two wait for two things, so they never slow down the first screen: the picture
+  // comes once the page is ready, and the control bar once the clip is within half a screen.
+  function showPoster(video) {
+    if (video.dataset.poster) video.poster = video.dataset.poster;
+    video.removeAttribute("data-poster");
+  }
+  const nearby = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      showPoster(entry.target);
+      entry.target.controls = true;
+      nearby.unobserve(entry.target);
+    }
+  }, { rootMargin: "50% 0px" });
+  videos.forEach(video => { if (!video.controls) nearby.observe(video); });
+
   for (const video of videos) {
     const state = states.get(video);
     video.addEventListener("pause", () => {
@@ -81,6 +97,7 @@
   function start() {
     loaded = true;
     videos.forEach(video => warmer.observe(video));
+    if (!saveData()) (window.requestIdleCallback || (run => setTimeout(run, 600)))(() => videos.forEach(showPoster));
     syncAll();
   }
   if (loaded) start();
@@ -94,27 +111,21 @@
   if (dialog) {
     new MutationObserver(syncAll).observe(dialog, { attributes: true, attributeFilter: ["open"] });
   }
+})();
 
-  const toggle = document.querySelector(".reel-toggle");
-  if (toggle) {
-    const reel = document.getElementById(toggle.getAttribute("aria-controls"));
-    function updateToggle(playing = !reel.paused) {
-      toggle.classList.toggle("is-playing", playing);
-      toggle.setAttribute("aria-label", playing ? "Pause highlights preview" : "Play highlights preview");
+// The orange line under a heading word draws in the first time it is seen.
+(() => {
+  const marks = document.querySelectorAll(".mark");
+  if (!marks.length || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const seen = new IntersectionObserver(entries => {
+    for (const {isIntersecting, target} of entries) {
+      if (!isIntersecting) continue;
+      target.classList.remove("is-waiting");
+      seen.unobserve(target);
     }
-    toggle.hidden = false;
-    toggle.addEventListener("click", () => {
-      // Flip the icon on the click itself; the play and pause events then confirm it.
-      if (reel.paused) {
-        updateToggle(true);
-        reel.play().catch(() => updateToggle());
-      } else {
-        reel.pause();
-        updateToggle(false);
-      }
-    });
-    reel.addEventListener("play", () => updateToggle());
-    reel.addEventListener("pause", () => updateToggle());
-    updateToggle();
+  }, {rootMargin: "0px 0px -14% 0px"});
+  for (const mark of marks) {
+    mark.classList.add("is-waiting");
+    seen.observe(mark);
   }
 })();

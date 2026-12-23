@@ -1,72 +1,62 @@
 "use strict";
 
+// The figures count up once, when they are on screen. build.py writes this script right after them, so they
+// start from zero before the first paint. Nothing here measures the page: that would force an extra layout.
 (() => {
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
-  const root = document.documentElement;
   const stats = document.querySelector(".hero-stats");
   if (motion.matches || !stats) return;
 
-  // A refresh can restore the visitor's scroll position below the hero.
-  // In that case, play the entrance when the figures come back into view.
-  const observer = new IntersectionObserver(startIfVisible, {threshold: [0, 0.35]});
-  observer.observe(stats);
-  document.addEventListener("visibilitychange", startIfVisible);
-  if (!location.hash || location.hash === "#top") startIfVisible();
+  const duration = 1900;
+  let start, frame;
+  // The real figure stays in the page for screen readers and search engines while its copy counts.
+  const counters = [...stats.querySelectorAll("[data-count]")].map(total => {
+    const precision = (total.textContent.split(".")[1] || "").length;
+    const display = document.createElement("span");
+    const digits = document.createTextNode((0).toFixed(precision));
+    display.setAttribute("aria-hidden", "true");
+    display.append(digits);
+    total.classList.add("sr-only");
+    total.after(display);
+    return {total, display, digits, precision, units: Math.round(Number(total.textContent) * 10 ** precision)};
+  });
 
-  function startIfVisible() {
-    if (document.hidden) return;
-    const rect = stats.getBoundingClientRect();
-    const visibleHeight = Math.min(rect.bottom, innerHeight) - Math.max(rect.top, 0);
-    if (visibleHeight < rect.height * 0.35) return;
+  const observer = new IntersectionObserver(entries => {
+    if (!entries.some(entry => entry.intersectionRatio >= .35)) return;
     observer.disconnect();
-    document.removeEventListener("visibilitychange", startIfVisible);
-    if (motion.matches) return;
-
-    root.classList.add("hero-entering");
-    const counters = [...stats.querySelectorAll("[data-count]")].map(total => {
-      const text = total.textContent;
-      const precision = (text.split(".")[1] || "").length;
-      const display = document.createElement("span");
-      display.setAttribute("aria-hidden", "true");
-      display.textContent = (0).toFixed(precision);
-      total.classList.add("sr-only");
-      total.after(display);
-      return {total, display, precision, units: Math.round(Number(text) * 10 ** precision)};
-    });
-
-    const duration = 1900;
-    let start;
-    let frame;
-
-    function finish() {
-      cancelAnimationFrame(frame);
-      root.classList.remove("hero-entering");
-      for (const {total, display} of counters) {
-        total.classList.remove("sr-only");
-        display.remove();
-      }
-      document.removeEventListener("visibilitychange", finish);
-      window.removeEventListener("pagehide", finish);
-      motion.removeEventListener("change", finish);
-    }
-
-    function tick(now) {
-      start ??= now;
-      const progress = Math.min(1, (now - start) / duration);
-      if (progress === 1) return finish();
-      // Smoothstep gives the count zero velocity at both ends.
-      const eased = progress * progress * (3 - 2 * progress);
-      for (const {display, precision, units} of counters) {
-        const value = Math.floor(units * eased) / 10 ** precision;
-        const text = value.toFixed(precision);
-        if (display.textContent !== text) display.textContent = text;
-      }
-      frame = requestAnimationFrame(tick);
-    }
-
     frame = requestAnimationFrame(tick);
-    document.addEventListener("visibilitychange", finish);
-    window.addEventListener("pagehide", finish);
-    motion.addEventListener("change", finish);
+  }, {threshold: [0, .35]});
+  observer.observe(stats);
+  document.addEventListener("visibilitychange", finishIfLeft);
+  window.addEventListener("pagehide", finish);
+  motion.addEventListener("change", finish);
+
+  function tick(now) {
+    start ??= now;
+    const progress = Math.min(1, (now - start) / duration);
+    if (progress === 1) return finish();
+    // Smoothstep gives the count zero velocity at both ends.
+    const eased = progress * progress * (3 - 2 * progress);
+    for (const {digits, precision, units} of counters) {
+      const text = (Math.floor(units * eased) / 10 ** precision).toFixed(precision);
+      if (digits.data !== text) digits.data = text;
+    }
+    frame = requestAnimationFrame(tick);
+  }
+
+  function finishIfLeft() {
+    if (document.hidden && frame) finish();
+  }
+
+  function finish() {
+    cancelAnimationFrame(frame);
+    observer.disconnect();
+    for (const {total, display} of counters) {
+      total.classList.remove("sr-only");
+      display.remove();
+    }
+    document.removeEventListener("visibilitychange", finishIfLeft);
+    window.removeEventListener("pagehide", finish);
+    motion.removeEventListener("change", finish);
   }
 })();

@@ -1,4 +1,5 @@
 """Regenerate the static galleries and watch pages. Run with --url when deploying."""
+import base64
 import argparse
 import hashlib
 import json
@@ -25,6 +26,11 @@ PREFETCH = '<script type="speculationrules">{"prefetch": [{"where": {"href_match
 
 def esc(value):
     return escape(str(value), quote=True)
+
+def keep_name(title):
+    """Keep a doctor's name on one line: "Dr. Erica Liu: ..." only breaks after the name."""
+    name, colon, rest = title.partition(":")
+    return name.replace(" ", "\u00a0") + colon + rest if colon else title
 
 def metadata(title, description, poster, base, current, image_alt, tab_title=None):
     image = urljoin(base, poster) if base else poster
@@ -68,12 +74,14 @@ def drive_link(project):
         return ""
     return f'\n  <a class="text-link" href="https://drive.google.com/file/d/{drive}/view">Watch the Drive original <span class="arrow" aria-hidden="true"></span></a>'
 
-def card(project):
+def card(project, eager=False):
+    # Only the first clips are near the first screen. playback.js brings in the other pictures.
     slug = project["slug"]
-    title = esc(project["title"])
+    title = esc(keep_name(project["title"]))
+    first = "controls poster" if eager else "data-poster"
     return f'''<article class="project-card project-open">
   <div class="project-media">
-    <video data-autoplay muted playsinline loop controls preload="none" poster="assets/work/{slug}.webp" src="assets/work/{slug}.mp4" aria-label="{title}"></video>
+    <video data-autoplay muted playsinline loop preload="none" {first}="assets/work/{slug}.webp" src="assets/work/{slug}.mp4" aria-label="{title}"></video>
   </div>
   <a class="project-meta" href="{page_link(slug)}" data-film="{slug}" data-description="{esc(project['description'])}"{drive_attr(project)} aria-label="Open {title} in a larger player">
     <div><h4 class="project-name">{title}</h4><span class="project-category">{esc(project['category'])}</span></div><span class="duration">{esc(project['duration'])} <span class="arrow" aria-hidden="true"></span></span>
@@ -89,7 +97,7 @@ def business_slide(project):
   <div class="business-copy">
     <h4>{headline}</h4>
     <p>{description}</p>
-    <a class="button button-accent" href="{page_link(slug)}">View project <span class="arrow" aria-hidden="true"></span></a>
+    <a class="btn btn-line" href="{page_link(slug)}">View project <span class="arrow" aria-hidden="true"></span></a>
   </div>
 </div>'''
 
@@ -109,13 +117,13 @@ def watch_page(p, base, published):
         video["uploadDate"] = published
     return f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#FEFAF1"><script src="../theme.js"></script>
+  <meta name="theme-color" content="#FEFAF1">{boot()}
   {head}
   {structured(video)}
-  <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-j.png"><link rel="apple-touch-icon" href="../assets/apple-touch-icon.png"><link rel="stylesheet" href="../styles.css"><script defer src="../playback.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-j.png"><link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">{styles()}<script defer src="../theme.js"></script><script defer src="../playback.js"></script>
   {PREFETCH % "/"}</head>
 <body class="watch-page"><main class="watch-shell wrap">
-  <nav class="watch-nav glass nav-glass" aria-label="Project navigation">
+  <nav class="watch-nav nav-dock" aria-label="Project navigation">
     <a class="text-link" href="{home_link(SECTIONS[p['section']])}"><span class="arrow arrow-west" aria-hidden="true"></span> Back to {esc(p['section'])}</a>
     <button class="theme-toggle" type="button" aria-label="Dark theme" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -127,13 +135,55 @@ def watch_page(p, base, published):
       </svg>
     </button>
   </nav>
-  <p class="eyebrow">{esc(p['category'])}</p><h1>{esc(p['title'])}</h1>
+  <p class="eyebrow">{esc(p['category'])}</p><h1>{esc(keep_name(p['title']))}</h1>
   <video data-autoplay controls muted playsinline preload="none" aria-label="{esc(p['title'])}" poster="../{image}" src="../{clip}"></video>
-  <p>{esc(desc)}</p><div class="watch-links"><a class="button button-accent" href="{home_link('book')}">Book a call</a>{drive_link(p)}</div>
+  <p>{esc(desc)}</p><div class="watch-links"><a class="btn btn-book" href="{home_link('book')}">Book a call</a>{drive_link(p)}</div>
 </main></body></html>
 '''
 
-ASSETS = ("styles.css", "theme.js", "hero-intro.js", "playback.js", "app.js")
+def missing_page():
+    """404.html: Cloudflare answers any unknown address with it. Without it, every wrong address
+    showed the home page as if it existed. Root-relative links, because it is served at any depth."""
+    return f'''<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#FEFAF1">{boot()}
+  <title>Page not found | Jatin Sood</title><meta name="robots" content="noindex">
+  <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">{styles()}</head>
+<body class="watch-page"><main class="watch-shell wrap">
+  <nav class="watch-nav nav-dock" aria-label="Site navigation"><a class="text-link" href="/"><span class="arrow arrow-west" aria-hidden="true"></span> Back to home</a></nav>
+  <p class="eyebrow">Error 404</p><h1>This page isn’t here<span class="stop">.</span></h1>
+  <p>The link may be old or mistyped.</p>
+  <div class="watch-links"><a class="btn btn-book" href="/#work">See my work</a></div>
+</main></body></html>
+'''
+
+# styles.css, boot.js and hero-intro.js are written into the pages, so the first paint waits for one file only.
+ASSETS = ("theme.js", "playback.js", "app.js")
+
+def minify_css(css):
+    """Drop comments and spare whitespace. Quoted strings (font and icon data) pass through untouched."""
+    out = []
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    for index, part in enumerate(re.split(r'("[^"]*")', css)):
+        if index % 2 == 0:
+            part = re.sub(r"\s+", " ", part)
+            part = re.sub(r"\s*([{};,])\s*", r"\1", part)
+            part = re.sub(r":\s+", ":", part).replace(";}", "}")
+        out.append(part)
+    return "".join(out).strip()
+
+def inline_js(name):
+    lines = (line.strip() for line in (ROOT/name).read_text(encoding="utf-8").splitlines())
+    return "<script>" + "\n".join(line for line in lines if line and not line.startswith("//")) + "</script>"
+
+def styles():
+    # The font is 15 KB, so it travels inside the page too: text is drawn once, in the right font.
+    css = minify_css((ROOT/"styles.css").read_text(encoding="utf-8"))
+    font = "assets/fonts/inter.woff2"
+    return "<style>" + css.replace(font, "data:font/woff2;base64," + base64.b64encode((ROOT/font).read_bytes()).decode()) + "</style>"
+
+def boot():
+    return inline_js("boot.js")
 
 def version_assets(html):
     """Add a content hash to each stylesheet and script link, so browsers and CDNs
@@ -166,9 +216,13 @@ def main():
     html = region(html, "seo", metadata(title,desc,"assets/social-cover.jpg",base,"","Jatin Sood, video editor and motion designer") + "\n" + structured(graph))
     for group, section in SECTIONS.items():
         group_projects = [p for p in projects if p["section"] == group]
-        render = business_slide if section == "business" else card
-        cards = (render(p) for p in group_projects)
+        if section == "business":
+            cards = (business_slide(p) for p in group_projects)
+        else:
+            cards = (card(p, eager=section == "videos" and place < 2) for place, p in enumerate(group_projects))
         html = region(html, section+"-cards", "\n".join(cards))
+    for name, markup in (("boot", boot()), ("css", styles()), ("intro", inline_js("hero-intro.js"))):
+        html = region(html, name, markup)
     home.write_text(version_assets(html), encoding="utf-8", newline="\n")
     directory = ROOT/"watch"
     directory.mkdir(exist_ok=True)
@@ -179,6 +233,7 @@ def main():
         (ROOT/path).write_text(version_assets(watch_page(p, base, str(args.published_on) if args.published_on else None)),
                                encoding="utf-8", newline="\n")
         paths.append(f"watch/{p['slug']}")  # sitemap lists the served (extensionless) URL
+    (ROOT/"404.html").write_text(missing_page(), encoding="utf-8", newline="\n")
     if base:
         urls = ElementTree.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
         for path in paths:

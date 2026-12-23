@@ -118,51 +118,55 @@ for (const item of faqItems) {
   });
 }
 
+let closeTimer = 0;
+
 function openFilm(link) {
   const title = document.createElement("h2");
   title.className = "dialog-title";
   title.id = "dialog-title";
-  title.textContent = link.querySelector(".project-name")?.textContent ?? "Portfolio highlights";
+  title.textContent = link.querySelector(".project-name").textContent;
 
   const video = document.createElement("video");
   video.className = "dialog-media";
   video.controls = true;
   video.playsInline = true;
   video.preload = "metadata";
-  const inlineVideo = link.closest(".project-card, .highlights-preview").querySelector("video");
+  const inlineVideo = link.closest(".project-card").querySelector("video");
   // The visitor opened the player on purpose, so it starts with sound (the previews stay muted).
   video.muted = false;
-  video.poster = inlineVideo.poster;
-  video.src = link.dataset.film ? `assets/work/${link.dataset.film}.mp4` : link.href;
+  video.poster = inlineVideo.poster || inlineVideo.dataset.poster;
+  video.src = `assets/work/${link.dataset.film}.mp4`;
   if (inlineVideo.currentTime > 0) video.currentTime = inlineVideo.currentTime;
   video.setAttribute("aria-label", title.textContent);
-  dialogCategory.textContent = link.querySelector(".project-category")?.textContent ?? "Showreel";
+  dialogCategory.textContent = link.querySelector(".project-category").textContent;
   dialogBody.replaceChildren(title, video);
 
   const description = document.createElement("p");
   description.className = "dialog-description";
-  description.textContent = link.dataset.description ?? "A silent 12-second cut of selected portfolio footage.";
+  description.textContent = link.dataset.description;
   dialogBody.append(description);
-  if (link.dataset.film) {
-    const page = document.createElement("a");
-    page.className = "text-link";
-    page.textContent = "Open project page";
-    page.href = link.href;
-    const links = document.createElement("div");
-    links.className = "watch-links";
-    links.append(page);
-    dialogBody.append(links);
-  }
+  const page = document.createElement("a");
+  page.className = "text-link";
+  page.textContent = "Open project page";
+  page.href = link.href;
+  const links = document.createElement("div");
+  links.className = "watch-links";
+  links.append(page);
+  dialogBody.append(links);
 
   video.addEventListener("error", () => {
     const fallback = document.createElement("a");
     fallback.className = "text-link";
-    fallback.textContent = link.dataset.drive ? "Watch the original on Google Drive" : "Open the highlights file";
-    fallback.href = link.dataset.drive || link.href;
+    fallback.textContent = link.dataset.drive ? "Watch the original on Google Drive" : "Open the video file";
+    fallback.href = link.dataset.drive || `assets/work/${link.dataset.film}.mp4`;
     video.replaceWith(fallback);
   }, { once: true });
 
+  clearTimeout(closeTimer);
   dialog.showModal();
+  // Let the browser draw the hidden state once, so the blur has something to ease from.
+  requestAnimationFrame(() => requestAnimationFrame(() => dialog.classList.toggle("is-shown", dialog.open)));
+  document.body.classList.toggle("is-locked", true);
   dialog.scrollTop = 0;
   video.play().catch((error) => {
     // A browser that still blocks sound gets the film muted; the controls can unmute it.
@@ -173,7 +177,7 @@ function openFilm(link) {
 }
 
 if (typeof dialog.showModal === "function") {
-  document.querySelectorAll("[data-film], [data-reel]").forEach((link) => {
+  document.querySelectorAll("[data-film]").forEach((link) => {
     link.setAttribute("aria-haspopup", "dialog");
     link.addEventListener("click", (event) => {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
@@ -182,8 +186,25 @@ if (typeof dialog.showModal === "function") {
     });
   });
 }
-document.querySelector("#close-dialog").addEventListener("click", () => dialog.close());
+// Eases the pop-up and the blur out first, then closes for real.
+function closeFilm() {
+  if (!dialog.open) return;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { dialog.close(); return; }
+  dialogBody.querySelector("video")?.pause();
+  dialog.classList.toggle("is-shown", false);
+  clearTimeout(closeTimer);
+  closeTimer = setTimeout(() => dialog.close(), 460);
+}
+document.querySelector("#close-dialog").addEventListener("click", closeFilm);
+dialog.addEventListener("cancel", (event) => {
+  if (event.target !== dialog || !event.cancelable) return;
+  event.preventDefault();
+  closeFilm();
+});
 dialog.addEventListener("close", () => {
+  clearTimeout(closeTimer);
+  dialog.classList.toggle("is-shown", false);
+  document.body.classList.toggle("is-locked", false);
   const video = dialogBody.querySelector("video");
   if (video) {
     video.pause();
@@ -197,7 +218,7 @@ dialog.addEventListener("click", (event) => {
   if (event.target !== dialog) return;
   const bounds = dialog.getBoundingClientRect();
   if (event.clientX < bounds.left || event.clientX > bounds.right ||
-      event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
+      event.clientY < bounds.top || event.clientY > bounds.bottom) closeFilm();
 });
 
 // Let’s Talk is left out, so Packages stays highlighted through the FAQs and Contact at the end of the page.
@@ -226,10 +247,6 @@ function updateNavigation() {
     if (sections[index] === section) link.setAttribute("aria-current", "location");
     else link.removeAttribute("aria-current");
   });
-  // Work stays highlighted until the visitor reaches a section with its own visible nav link.
-  const current = navLinks.find((link) => link.getAttribute("aria-current"));
-  const showsCurrent = current && current.classList.contains("nav-link");
-  document.querySelector(".nav-dock a[href=\"#work\"]").classList.toggle("nav-home", !showsCurrent);
 }
 
 function scheduleNavigationUpdate() {
@@ -241,8 +258,9 @@ function scheduleNavigationUpdate() {
 window.addEventListener("scroll", scheduleNavigationUpdate, { passive: true });
 window.addEventListener("resize", scheduleNavigationUpdate);
 window.addEventListener("hashchange", scheduleNavigationUpdate);
+// The first update waits for the next frame, so it reads a layout the browser needs anyway.
 new ResizeObserver(scheduleNavigationUpdate).observe(document.body);
-updateNavigation();
+scheduleNavigationUpdate();
 document.querySelector("#year").textContent = new Date().getFullYear();
 
 // Calendly: start loading well before the contact card is reached, then fade it in over a placeholder.
@@ -254,13 +272,14 @@ document.querySelector("#year").textContent = new Date().getFullYear();
   const start = () => {
     if (started) return;
     started = true;
-    // Calendly draws its calendar a moment after the frame loads; fade in then if its ready message has not come.
-    iframe.addEventListener("load", () => setTimeout(() => frame.classList.remove("is-loading"), 1200), { once: true });
+    // Calendly draws its calendar seconds after the frame loads and then says so (below). This is only the
+    // safety net, so the placeholder never gives way to an empty white box while the calendar is on its way.
+    iframe.addEventListener("load", () => setTimeout(() => frame.classList.remove("is-loading"), 12000), { once: true });
     iframe.src = iframe.dataset.src;
   };
   // Calendly posts "calendly.event_type_viewed" once the calendar has actually drawn.
   window.addEventListener("message", (event) => {
-    if (event.origin === "https://calendly.com" && String(event.data?.event).startsWith("calendly.")) frame.classList.remove("is-loading");
+    if (event.origin === "https://calendly.com" && event.data?.event === "calendly.event_type_viewed") frame.classList.remove("is-loading");
   });
   // Load it quietly once the page itself has finished, so it is ready before anyone scrolls down.
   const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 1500));
