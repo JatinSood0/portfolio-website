@@ -1,6 +1,7 @@
 [
   {
     "slug": "dr-jon-go",
+    "published": "2026-12-09",
     "title": "Dr. Jon Go",
     "section": "Videos",
     "category": "Health & education",
@@ -12,6 +13,7 @@
   },
   {
     "slug": "mike-and-matty",
+    "published": "2026-12-09",
     "title": "Mike and Matty",
     "section": "Videos",
     "category": "Creator education",
@@ -23,6 +25,7 @@
   },
   {
     "slug": "zach-chng",
+    "published": "2026-12-09",
     "title": "Zach Chng",
     "section": "Videos",
     "category": "Creator storytelling",
@@ -34,6 +37,7 @@
   },
   {
     "slug": "opening-hook",
+    "published": "2026-12-09",
     "title": "The opening hook",
     "section": "Videos",
     "category": "YouTube opener",
@@ -45,6 +49,7 @@
   },
   {
     "slug": "emergent-ugc",
+    "published": "2026-12-09",
     "title": "Emergent UGC ad",
     "section": "Shorts",
     "category": "Vertical product ad",
@@ -56,6 +61,7 @@
   },
   {
     "slug": "snoop-dogg",
+    "published": "2026-12-09",
     "title": "Snoop Dogg concert edit",
     "section": "Shorts",
     "category": "Music & performance",
@@ -67,6 +73,7 @@
   },
   {
     "slug": "dr-liu-lasik-options",
+    "published": "2026-12-17",
     "title": "Dr. Erica Liu: LASIK vs SMILE vs PRK vs ICL",
     "section": "Shorts",
     "category": "Medical education",
@@ -77,6 +84,7 @@
   },
   {
     "slug": "dr-liu-glaucoma",
+    "published": "2026-12-17",
     "title": "Dr. Erica Liu: glaucoma",
     "section": "Shorts",
     "category": "Medical explainer",
@@ -87,6 +95,7 @@
   },
   {
     "slug": "bright-security",
+    "published": "2026-12-09",
     "title": "Bright Security",
     "section": "Product & demo videos",
     "category": "GitHub product launch",
@@ -99,6 +108,7 @@
   },
   {
     "slug": "wavy-launch",
+    "published": "2026-12-09",
     "title": "Wavy",
     "section": "Product & demo videos",
     "category": "App launch",

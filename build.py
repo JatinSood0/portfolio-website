@@ -14,7 +14,6 @@ ROOT = Path(__file__).resolve().parent
 PROFILE = "https://www.linkedin.com/in/jatinsoodstudio/"
 # Production defaults, so a plain `python build.py` keeps the absolute social-preview URLs.
 SITE_URL = "https://jatinsoodstudio.com/"
-FIRST_PUBLISHED = "2025-10-29"  # first commit of the repo; change if the site went live later
 SECTIONS = {"Videos": "videos", "Shorts": "shorts", "Product & demo videos": "business"}
 # Cloudflare serves watch/<slug>.html at watch/<slug> and index.html at /, and answers the .html
 # addresses with a redirect. Deploy builds link to the final addresses, so a click skips that extra
@@ -101,7 +100,7 @@ def business_slide(project):
   </div>
 </div>'''
 
-def watch_page(p, base, published):
+def watch_page(p, base):
     slug = p["slug"]
     image = f"assets/work/{slug}.webp"
     clip = f"assets/work/{slug}.mp4"
@@ -113,8 +112,8 @@ def watch_page(p, base, published):
              "description": desc, "contentUrl": urljoin(base, clip) if base else "../"+clip,
              "thumbnailUrl": urljoin(base, image) if base else "../"+image,
              "duration": f"PT{p['seconds']}S", "creator": {"@type":"Person","name":"Jatin Sood","sameAs":PROFILE}}
-    if published:
-        video["uploadDate"] = published
+    # The day this video first went up on the site (India time). Set "published" for every new project.
+    video["uploadDate"] = f"{date.fromisoformat(p['published'])}T00:00:00+05:30"
     return f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#FEFAF1">{boot()}
@@ -196,8 +195,6 @@ def version_assets(html):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--url", default=SITE_URL, help="Production URL including any hosting subdirectory (default: %(default)s)")
-    parser.add_argument("--published-on", type=date.fromisoformat, default=date.fromisoformat(FIRST_PUBLISHED),
-                        help="Actual first publication date, YYYY-MM-DD (default: %(default)s)")
     parser.add_argument("--local", action="store_true", help="Local preview: relative URLs and .html links, no canonical, sitemap or robots.txt")
     args = parser.parse_args()
     global CLEAN_URLS
@@ -230,7 +227,7 @@ def main():
     for p in projects:
         if not re.fullmatch(r"[a-z0-9-]+", p["slug"]): raise ValueError("Invalid project slug")
         path = f"watch/{p['slug']}.html"
-        (ROOT/path).write_text(version_assets(watch_page(p, base, str(args.published_on) if args.published_on else None)),
+        (ROOT/path).write_text(version_assets(watch_page(p, base)),
                                encoding="utf-8", newline="\n")
         paths.append(f"watch/{p['slug']}")  # sitemap lists the served (extensionless) URL
     (ROOT/"404.html").write_text(missing_page(), encoding="utf-8", newline="\n")

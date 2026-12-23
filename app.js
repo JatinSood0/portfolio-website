@@ -221,9 +221,9 @@ dialog.addEventListener("click", (event) => {
       event.clientY < bounds.top || event.clientY > bounds.bottom) closeFilm();
 });
 
-// Let’s Talk is left out, so Packages stays highlighted through the FAQs and Contact at the end of the page.
-const navLinks = [...document.querySelectorAll(".nav-dock a:not(.nav-contact)")];
-const sections = navLinks.map((link) => document.querySelector(link.hash));
+// Book a call counts as the contact section, so Packages lets go once the calendar comes up.
+const navLinks = [...document.querySelectorAll(".nav-dock a")];
+const sections = navLinks.map((link) => link.matches(".nav-contact") ? document.querySelector("#contact") : document.querySelector(link.hash));
 let scheduled = false;
 
 function updateNavigation() {
@@ -235,7 +235,9 @@ function updateNavigation() {
   let best = -Infinity;
   for (const item of sections) {
     const top = item.getBoundingClientRect().top;
-    if (top <= 124 && top > best) { best = top; section = item; }
+    // The calendar is on screen well before Contact reaches the menu, so it takes over half a screen early.
+    const line = item.id === "contact" ? window.innerHeight / 2 : 124;
+    if (top <= line && top > best) { best = top; section = item; }
   }
   if (atEnd) {
     // Short final sections can share the same scroll position after an anchor click.
