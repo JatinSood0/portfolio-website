@@ -1,0 +1,153 @@
+WEBVTT
+
+00:04.610 --> 00:06.990
+Security used to slow you down.
+
+00:08.050 --> 00:09.090
+Not anymore.
+
+00:09.090 --> 00:11.170
+Introducing the Bright Agent.
+
+00:11.690 --> 00:14.310
+An active security agent
+that doesn't just report,
+
+00:14.310 --> 00:18.150
+it acts, verifies every change,
+finds what's exploitable,
+
+00:18.150 --> 00:21.070
+fixes it, commits it,
+all inside the PR.
+
+00:22.010 --> 00:23.970
+Most security tools are passive.
+
+00:23.970 --> 00:25.910
+They find a vulnerability,
+add a ticket,
+
+00:25.910 --> 00:27.310
+and hope someone gets to it.
+
+00:27.310 --> 00:28.730
+The Bright Agent is different.
+
+00:28.730 --> 00:31.490
+It verifies, fixes, and
+validates in one loop.
+
+00:31.490 --> 00:35.050
+This isn't an LLM
+hallucinating vulnerabilities.
+
+00:35.050 --> 00:38.830
+The Bright Agent runs on top of
+Bright's proven DAST engine,
+
+00:38.830 --> 00:42.330
+the same one that powers enterprise
+security for thousands of apps.
+
+00:42.330 --> 00:45.450
+Every finding is verified,
+every fix is tested.
+
+00:46.310 --> 00:48.710
+Under 3% false positives.
+
+00:48.710 --> 00:50.270
+You can trust it.
+
+00:50.890 --> 00:51.990
+Ship faster.
+
+00:52.750 --> 00:53.910
+Stay secure.
+
+00:54.730 --> 00:59.070
+48% of AI-generated code contains
+security vulnerabilities.
+
+00:59.070 --> 01:02.790
+69% of organizations
+found vulnerabilities
+
+01:02.790 --> 01:05.930
+in AI-generated code this year.
+
+01:05.930 --> 01:11.230
+31% are leaking valid secrets
+directly in their source code.
+
+01:11.230 --> 01:16.390
+78% still run packages with critical
+vulnerabilities in production.
+
+01:16.390 --> 01:21.630
+89% increase in AI-enabled
+cyber attacks year over year.
+
+01:21.630 --> 01:26.050
+AI is rewriting how software
+gets built. But security?
+
+01:28.250 --> 01:31.630
+Validated fixes for 90%
+of vulnerabilities.
+
+01:31.630 --> 01:33.610
+Greater than 80% reduction in risk
+
+01:33.610 --> 01:36.310
+with no new vulnerabilities
+introduced.
+
+01:36.310 --> 01:39.330
+Greater than 90% improvement in MTTR
+
+01:39.330 --> 01:42.630
+and dramatic reduce
+in LLM token costs.
+
+01:43.810 --> 01:46.330
+Teams are shipping faster
+than they can audit.
+
+01:46.730 --> 01:50.890
+The gap between those two lines,
+that's where attackers operate.
+
+01:50.890 --> 01:52.036
+That's the risk.
+
+01:52.036 --> 01:54.131
+Attackers don't wait
+for your sprint to end.
+
+01:54.131 --> 01:57.870
+The fastest breach
+now takes 27 seconds.
+
+01:58.670 --> 02:00.930
+Your security can't be a phase.
+
+02:00.930 --> 02:02.210
+It has to be continuous.
+
+02:02.830 --> 02:06.490
+What if security ran at the
+same pace as your development?
+
+02:06.490 --> 02:09.410
+Not as a gatekeeper, as a co-pilot.
+
+02:09.410 --> 02:10.710
+Bright Security.
+
+02:10.710 --> 02:11.930
+Now on GitHub.
+
+02:11.930 --> 02:13.910
+Secure your code on the fly.

@@ -34,7 +34,8 @@ def keep_name(title):
 def metadata(title, description, poster, base, current, image_alt, tab_title=None):
     image = urljoin(base, poster) if base else poster
     entries = {"og:type": "website", "og:site_name": "Jatin Sood", "og:title": title,
-               "og:description": description, "og:image": image, "og:image:alt": image_alt}
+               "og:description": description, "og:image": image, "og:image:width": 1200, "og:image:height": 630,
+               "og:image:alt": image_alt}
     tags = [f'<title>{esc(tab_title or title)}</title>', f'<meta name="description" content="{esc(description)}">']
     if base:
         entries["og:url"] = urljoin(base, current)
@@ -71,7 +72,13 @@ def drive_link(project):
     drive = project.get("drive_id")
     if not drive:
         return ""
-    return f'\n  <a class="text-link" href="https://drive.google.com/file/d/{drive}/view">Watch the Drive original <span class="arrow" aria-hidden="true"></span></a>'
+    return f'\n  <a class="text-link" href="https://drive.google.com/file/d/{drive}/view" target="_blank" rel="noopener">Watch the Drive original <span class="arrow" aria-hidden="true"></span></a>'
+
+def captions(slug, up=""):
+    # Written from the audio and checked by hand. The video's own menu turns them on.
+    if not (ROOT / f"assets/work/{slug}.vtt").is_file():
+        return ""
+    return f'<track kind="captions" srclang="en" label="English" src="{up}assets/work/{slug}.vtt">'
 
 def card(project, eager=False):
     # Only the first clips are near the first screen. playback.js brings in the other pictures.
@@ -80,9 +87,9 @@ def card(project, eager=False):
     first = "controls poster" if eager else "data-poster"
     return f'''<article class="project-card project-open">
   <div class="project-media">
-    <video data-autoplay muted playsinline loop preload="none" {first}="assets/work/{slug}.webp" src="assets/work/{slug}.mp4" aria-label="{title}"></video>
+    <video data-autoplay muted playsinline loop preload="none" {first}="assets/work/{slug}.webp" src="assets/work/{slug}.mp4" aria-label="{title}">{captions(slug)}</video>
   </div>
-  <a class="project-meta" href="{page_link(slug)}" data-film="{slug}" data-description="{esc(project['description'])}"{drive_attr(project)} aria-label="Open {title} in a larger player">
+  <a class="project-meta" href="{page_link(slug)}" data-film="{slug}" data-description="{esc(project['description'])}"{drive_attr(project)}>
     <div><h4 class="project-name">{title}</h4><span class="project-category">{esc(project['category'])}</span></div><span class="duration">{esc(project['duration'])} <span class="arrow" aria-hidden="true"></span></span>
   </a>
 </article>'''
@@ -91,12 +98,15 @@ def business_slide(project):
     slug = project["slug"]
     headline = esc(project.get("headline", project["title"]))
     description = esc(project["description"])
-    return f'''<div class="business-feature" data-business-slide>
+    return f'''<div class="business-feature" role="group" data-business-slide>
   <div class="business-film">{card(project)}</div>
   <div class="business-copy">
     <h4>{headline}</h4>
     <p>{description}</p>
-    <a class="btn btn-line" href="{page_link(slug)}">View project <span class="arrow" aria-hidden="true"></span></a>
+    <div class="business-actions">
+      <a class="btn btn-book" href="#book">Request a quote <span class="arrow arrow-south" aria-hidden="true"></span></a>
+      <a class="btn btn-line" href="{page_link(slug)}"><span>View project<span class="sr-only">: {esc(project['title'])}</span></span> <span class="arrow" aria-hidden="true"></span></a>
+    </div>
   </div>
 </div>'''
 
@@ -107,7 +117,9 @@ def watch_page(p, base):
     page = f"watch/{slug}"  # canonical form: the host serves watch/<slug>.html at watch/<slug>
     title = f"{p['title']} | {p['category']} by Jatin Sood"
     desc = p["description"]
-    head = metadata(title, desc, image if base else "../"+image, base, page, p["alt"])
+    # Link previews (LinkedIn, WhatsApp) want a 1200 by 630 JPG, so each project has one next to its still picture.
+    share = f"assets/share/{slug}.jpg"
+    head = metadata(title, desc, share if base else "../"+share, base, page, p["alt"])
     video = {"@context": "https://schema.org", "@type": "VideoObject", "name": p["title"],
              "description": desc, "contentUrl": urljoin(base, clip) if base else "../"+clip,
              "thumbnailUrl": urljoin(base, image) if base else "../"+image,
@@ -135,8 +147,8 @@ def watch_page(p, base):
     </button>
   </nav>
   <p class="eyebrow">{esc(p['category'])}</p><h1>{esc(keep_name(p['title']))}</h1>
-  <video{' class="is-wide"' if p["section"] != "Shorts" else ""} data-autoplay controls muted playsinline preload="none" aria-label="{esc(p['title'])}" poster="../{image}" src="../{clip}"></video>
-  <p>{esc(desc)}</p><div class="watch-links"><a class="btn btn-book" href="{home_link('book')}">Book a call</a>{drive_link(p)}</div>
+  <div class="film"><video{' class="is-wide"' if p["section"] != "Shorts" else ""} data-autoplay controls muted playsinline preload="none" aria-label="{esc(p['title'])}" poster="../{image}" src="../{clip}">{captions(slug, "../")}</video></div>
+  <p>{esc(desc)}</p><div class="watch-links"><a class="btn btn-book" href="{home_link('book')}">Book a call for a similar video</a>{drive_link(p)}</div>
 </main></body></html>
 '''
 
@@ -147,12 +159,12 @@ def missing_page():
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#FEFAF1">{boot()}
   <title>Page not found | Jatin Sood</title><meta name="robots" content="noindex">
-  <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">{styles()}</head>
+  <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">{styles()}<script defer src="/theme.js"></script></head>
 <body class="watch-page"><main class="watch-shell wrap">
   <nav class="watch-nav nav-dock" aria-label="Site navigation"><a class="text-link" href="/"><span class="arrow arrow-west" aria-hidden="true"></span> Back to home</a></nav>
   <p class="eyebrow">Error 404</p><h1>This page isn’t here<span class="stop">.</span></h1>
   <p>The link may be old or mistyped.</p>
-  <div class="watch-links"><a class="btn btn-book" href="/#work">See my work</a></div>
+  <div class="watch-links"><a class="btn btn-line" href="/#work">See my work</a></div>
 </main></body></html>
 '''
 
@@ -189,7 +201,7 @@ def version_assets(html):
     fetch the new file after every change instead of serving an old cached copy."""
     for name in ASSETS:
         digest = hashlib.sha256((ROOT/name).read_bytes()).hexdigest()[:10]
-        html = re.sub(rf'((?:src|href)="(?:\.\./)?{re.escape(name)})(?:\?v=[0-9a-f]+)?"', rf'\1?v={digest}"', html)
+        html = re.sub(rf'((?:src|href)="(?:\.\./|/)?{re.escape(name)})(?:\?v=[0-9a-f]+)?"', rf'\1?v={digest}"', html)
     return html
 
 def main():
@@ -205,10 +217,11 @@ def main():
     projects = json.loads((ROOT/"projects.json").read_text(encoding="utf-8"))
     home = ROOT/"index.html"
     html = home.read_text(encoding="utf-8")
-    title = "Jatin Sood | Video Editor & Motion Designer"
+    title = "Jatin Sood | Video editor for advisors, doctors, founders and creators"
     desc = "Explore Jatin Sood’s YouTube edits, Shorts, motion graphics, and product and demo videos. Get in touch about editing for your channel, product or business."
     graph = {"@context": "https://schema.org", "@type":"ProfilePage", "name":title,
              "mainEntity":{"@type":"Person","name":"Jatin Sood","jobTitle":"Video editor and motion designer",
+                           "url":base or "./","image":urljoin(base,"assets/jatin-portrait-1260.webp"),
                            "sameAs":[PROFILE,"https://www.instagram.com/jatinsoodstudio/","https://x.com/jatinsoodstudio"],"knowsAbout":["Video editing","Motion graphics","Product demo videos","YouTube editing"]}}
     html = region(html, "seo", metadata(title,desc,"assets/social-cover.jpg",base,"","Jatin Sood, video editor and motion designer") + "\n" + structured(graph))
     for group, section in SECTIONS.items():
@@ -230,7 +243,7 @@ def main():
         (ROOT/path).write_text(version_assets(watch_page(p, base)),
                                encoding="utf-8", newline="\n")
         paths.append(f"watch/{p['slug']}")  # sitemap lists the served (extensionless) URL
-    (ROOT/"404.html").write_text(missing_page(), encoding="utf-8", newline="\n")
+    (ROOT/"404.html").write_text(version_assets(missing_page()), encoding="utf-8", newline="\n")
     if base:
         urls = ElementTree.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
         for path in paths:

@@ -6,6 +6,10 @@ const dialogCategory = document.querySelector("#dialog-category");
 
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
+// Links inside the page glide to their section. Someone arriving at #packages or #book from another page
+// lands there at once instead of watching the whole page scroll by.
+window.addEventListener("load", () => setTimeout(() => document.documentElement.classList.add("glide"), 100), { once: true });
+
 // Product & demo videos: a native horizontal scroller with dots and arrows.
 // Swiping, trackpads and the buttons all move the same scroll position.
 const gallery = document.querySelector("#business-gallery");
@@ -30,6 +34,7 @@ if (businessSlides.length > 1) {
   });
 
   const offsetOf = (index) => businessSlides[index].offsetLeft - businessSlides[0].offsetLeft;
+  const linksIn = (index) => [...businessSlides[index].querySelectorAll("a")];
 
   function markActive(index, announce) {
     if (index === activeSlide) return;
@@ -59,10 +64,12 @@ if (businessSlides.length > 1) {
 
   gallery.addEventListener("keydown", (event) => {
     if (event.target.closest("video") || event.altKey || event.ctrlKey || event.metaKey) return;
-    if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
-      event.preventDefault();
-      goTo(activeSlide + (event.key === "ArrowRight" ? 1 : -1));
-    }
+    if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+    event.preventDefault();
+    const position = linksIn(activeSlide).indexOf(event.target);
+    goTo(activeSlide + (event.key === "ArrowRight" ? 1 : -1));
+    // Focus follows to the same link in the new slide, so it never stays on something off screen.
+    linksIn(activeSlide)[position]?.focus({ preventScroll: true });
   });
 
   // Keyboard focus inside another slide brings that slide fully into view.
@@ -132,14 +139,25 @@ function openFilm(link) {
   video.playsInline = true;
   video.preload = "metadata";
   const inlineVideo = link.closest(".project-card").querySelector("video");
-  // The visitor opened the player on purpose, so it starts with sound (the previews stay muted).
-  video.muted = false;
+  // Every video starts silent. Sound only comes on when the visitor turns it on.
+  video.defaultMuted = true;
+  video.muted = true;
   video.poster = inlineVideo.poster || inlineVideo.dataset.poster;
   video.src = `assets/work/${link.dataset.film}.mp4`;
   if (inlineVideo.currentTime > 0) video.currentTime = inlineVideo.currentTime;
   video.setAttribute("aria-label", title.textContent);
   dialogCategory.textContent = link.querySelector(".project-category").textContent;
-  dialogBody.replaceChildren(title, video);
+  const track = document.createElement("track");
+  track.kind = "captions";
+  track.srclang = "en";
+  track.label = "English";
+  track.src = `assets/work/${link.dataset.film}.vtt`;
+  video.append(track);
+  const film = document.createElement("div");
+  film.className = "film";
+  film.append(video);
+  dialogBody.replaceChildren(title, film);
+  window.addCaptions?.(video);
 
   const description = document.createElement("p");
   description.className = "dialog-description";
@@ -151,7 +169,22 @@ function openFilm(link) {
   page.href = link.href;
   const links = document.createElement("div");
   links.className = "watch-links";
-  links.append(page);
+  const book = document.createElement("a");
+  book.className = "btn btn-book";
+  book.href = "#book";
+  book.textContent = "Book a call for a similar video";
+  book.addEventListener("click", (event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    // The page behind can only scroll once the pop-up has closed.
+    dialog.addEventListener("close", () => {
+      history.pushState(null, "", "#book");
+      document.querySelector("#book").scrollIntoView();
+      scheduleNavigationUpdate();
+    }, { once: true });
+    closeFilm();
+  });
+  links.append(book, page);
   dialogBody.append(links);
 
   video.addEventListener("error", () => {
@@ -168,12 +201,7 @@ function openFilm(link) {
   requestAnimationFrame(() => requestAnimationFrame(() => dialog.classList.toggle("is-shown", dialog.open)));
   document.body.classList.toggle("is-locked", true);
   dialog.scrollTop = 0;
-  video.play().catch((error) => {
-    // A browser that still blocks sound gets the film muted; the controls can unmute it.
-    if (error.name !== "NotAllowedError" || !video.isConnected) return;
-    video.muted = true;
-    video.play().catch(() => { /* Playback is also available through the native controls. */ });
-  });
+  video.play().catch(() => { /* Playback is also available through the native controls. */ });
 }
 
 if (typeof dialog.showModal === "function") {
