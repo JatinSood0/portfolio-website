@@ -135,7 +135,7 @@ def watch_page(p, base):
     </button>
   </nav>
   <p class="eyebrow">{esc(p['category'])}</p><h1>{esc(keep_name(p['title']))}</h1>
-  <video data-autoplay controls muted playsinline preload="none" aria-label="{esc(p['title'])}" poster="../{image}" src="../{clip}"></video>
+  <video{' class="is-wide"' if p["section"] != "Shorts" else ""} data-autoplay controls muted playsinline preload="none" aria-label="{esc(p['title'])}" poster="../{image}" src="../{clip}"></video>
   <p>{esc(desc)}</p><div class="watch-links"><a class="btn btn-book" href="{home_link('book')}">Book a call</a>{drive_link(p)}</div>
 </main></body></html>
 '''
@@ -156,7 +156,7 @@ def missing_page():
 </main></body></html>
 '''
 
-# styles.css, boot.js and hero-intro.js are written into the pages, so the first paint waits for one file only.
+# styles.css and boot.js are written into the pages, so the first paint waits for one file only.
 ASSETS = ("theme.js", "playback.js", "app.js")
 
 def minify_css(css):
@@ -208,7 +208,7 @@ def main():
     title = "Jatin Sood | Video Editor & Motion Designer"
     desc = "Explore Jatin Sood’s YouTube edits, Shorts, motion graphics, and product and demo videos. Get in touch about editing for your channel, product or business."
     graph = {"@context": "https://schema.org", "@type":"ProfilePage", "name":title,
-             "mainEntity":{"@type":"Person","name":"Jatin Sood","jobTitle":"Video editor and motion graphics designer",
+             "mainEntity":{"@type":"Person","name":"Jatin Sood","jobTitle":"Video editor and motion designer",
                            "sameAs":[PROFILE,"https://www.instagram.com/jatinsoodstudio/","https://x.com/jatinsoodstudio"],"knowsAbout":["Video editing","Motion graphics","Product demo videos","YouTube editing"]}}
     html = region(html, "seo", metadata(title,desc,"assets/social-cover.jpg",base,"","Jatin Sood, video editor and motion designer") + "\n" + structured(graph))
     for group, section in SECTIONS.items():
@@ -218,7 +218,7 @@ def main():
         else:
             cards = (card(p, eager=section == "videos" and place < 2) for place, p in enumerate(group_projects))
         html = region(html, section+"-cards", "\n".join(cards))
-    for name, markup in (("boot", boot()), ("css", styles()), ("intro", inline_js("hero-intro.js"))):
+    for name, markup in (("boot", boot()), ("css", styles())):
         html = region(html, name, markup)
     home.write_text(version_assets(html), encoding="utf-8", newline="\n")
     directory = ROOT/"watch"

@@ -127,7 +127,7 @@ function openFilm(link) {
   title.textContent = link.querySelector(".project-name").textContent;
 
   const video = document.createElement("video");
-  video.className = "dialog-media";
+  video.className = link.closest(".short-grid") ? "dialog-media" : "dialog-media is-wide";
   video.controls = true;
   video.playsInline = true;
   video.preload = "metadata";

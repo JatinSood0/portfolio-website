@@ -112,20 +112,3 @@
     new MutationObserver(syncAll).observe(dialog, { attributes: true, attributeFilter: ["open"] });
   }
 })();
-
-// The orange line under a heading word draws in the first time it is seen.
-(() => {
-  const marks = document.querySelectorAll(".mark");
-  if (!marks.length || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const seen = new IntersectionObserver(entries => {
-    for (const {isIntersecting, target} of entries) {
-      if (!isIntersecting) continue;
-      target.classList.remove("is-waiting");
-      seen.unobserve(target);
-    }
-  }, {rootMargin: "0px 0px -14% 0px"});
-  for (const mark of marks) {
-    mark.classList.add("is-waiting");
-    seen.observe(mark);
-  }
-})();
